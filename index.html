@@ -156,6 +156,9 @@
   .fkr.eks .pv, .fkr.eks > div > b { color: var(--bad); }
   .fkr > div > div { color: var(--ink); }
   .fkr.nt { color: var(--muted); }
+  .fkr .ref { color: var(--muted); }
+  #list tbody tr.pinr td { background: var(--accent-soft); }
+  #list tbody tr.pinr:hover td { background: var(--accent-soft); }
   .fkr .alt { font-size: 12px; color: var(--muted); }
 
   .fkl .lb { font-weight: 650; white-space: nowrap; }
@@ -288,6 +291,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tipCls = t => "chip t-" + t.split(" ")[0];
   const kisa = m => m.ad.replace(/^DeLonghi /, "");
+  const kod = m => (m.ad.match(/[A-Za-z]{2,5}\s?\d[\w.]*$/) || [kisa(m)])[0].toUpperCase();
+  const PIN_VARS = ["delonghi-magnifica-duo-ecam330-80-bxb", "delonghi-magnifica-plus-ecam320-70-tb"];
+  let PIN = PIN_VARS.slice();
+  try { const x = JSON.parse(localStorage.getItem("pin") || "null"); if (Array.isArray(x) && x.length) PIN = x; } catch (e) {}
+  const pinKaydet = () => { try { localStorage.setItem("pin", JSON.stringify(PIN)); } catch (e) {} };
   const varOzet = vs => { const g = {}; for (const v of vs) (g[VAR_AD(v)] ||= []).push(kisa(v) + " (" + tl(v.fiyat) + ")"); return Object.entries(g).map(([k, xs]) => k + ": " + xs.join(", ")).join(" · "); };
   const VAR_AD = v => ({ "renk farkı": "Diğer renk", "aynı özellik": "Aynı özellikte, daha pahalı" }[v.neden] || "Aynı model");
   const fark = m => m.resmi ? Math.round((m.fiyat / m.resmi - 1) * 100) : null;
@@ -296,7 +304,7 @@
   document.getElementById("meta").textContent = "Veri: " + tarih + " · " + R.kaynak;
   document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde Epey'den alınmıştır; satın almadan önce satıcıdan doğrulayın. Kahve çeşidi, süt köpürtme ve soğuk içecek bilgisi De'Longhi resmi sayfalarından (önce shop.delonghi.com.tr, yoksa delonghi.com); resmi sayfada yazmayan bilgi — ile gösterilir.";
 
-  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, soguk: false, sogukSut: false, max: null, sort: "puan", dir: 1 };
+  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, soguk: false, sogukSut: false, max: null, sort: "puan", dir: -1 };
 
   // Kriterler ve önem puanları (tarayıcıda hatırlanır)
   const K = R.kriterler, VARS = Object.fromEntries(K.map(k => [k.key, k.agirlik]));
@@ -325,7 +333,7 @@
   });
 
   // Sıralama kutusu
-  const SORTS = [["puan|1", "Toplam puan (düşükten yükseğe)"], ["puan|-1", "Toplam puan (yüksekten düşüğe)"],
+  const SORTS = [["puan|-1", "Toplam puan (yüksekten düşüğe)"], ["puan|1", "Toplam puan (düşükten yükseğe)"],
     ...K.slice().sort((a, b) => b.agirlik - a.agirlik).map(k => ["k:" + k.key + "|-1", k.ad + " puanı (yüksekten düşüğe)"]),
     ["fiyat|1", "Fiyat (ucuzdan pahalıya)"], ["fiyat|-1", "Fiyat (pahalıdan ucuza)"], ["kahve|-1", "Kahve çeşidi (çoktan aza)"]];
   const sel = document.getElementById("sort");
@@ -448,13 +456,13 @@
   // Özellik farkları; her biri puanı etkilediği kritere bağlı (null = puana girmiyor)
   // İki makinenin özellik kanıtlarını (gerekce) karşılaştırır; her satır "bu makinede … · öncekinde …" diye yazılır
   const kayT = y => y === "resmi" ? ' <span class="kay">resmi</span>' : y === "Epey" ? ' <span class="kay">Epey</span>' : "";
-  const degerT = x => typeof x.d === "boolean" ? (x.d ? "var" : "yok") : String(x.d);
-  function maddeFark(xa, xb, onc, krAd) {   // xa: önceki listesi, xb: bu makine listesi
+  const degerT = x => typeof x.d === "boolean" ? (x.d ? "var" : x.y === "resmi" ? "yok" : "yazmıyor") : String(x.d);
+  function maddeFark(xa, xb, ref, krAd) {   // xa: önceki listesi, xb: bu makine listesi
     const out = [], A = Object.fromEntries((xa || []).map(x => [x.k, x]));
     for (const x of xb || []) {
       const y = A[x.k]; if (!y || degerT(x) === degerT(y) || degerT(x) === "bilinmiyor" || degerT(y) === "bilinmiyor") continue;
-      if (typeof x.d === "boolean") out.push(x.d ? `bu makinede <b>var</b>: ${esc(x.ad)}${kayT(x.y)} (${onc} yok)` : `bu makinede <b>yok</b>: ${esc(y.ad)} (${onc} var${kayT(y.y)})`);
-      else out.push(`${x.ad === krAd ? "" : esc(x.ad) + ": "}bu makinede <b>${esc(degerT(x))}</b>${kayT(x.y)} · ${onc} ${esc(degerT(y))}`);
+      const on = x.ad === krAd ? "" : esc(typeof x.d === "boolean" && !x.d ? y.ad : x.ad) + ": ";
+      out.push(`${on}bu makinede <b>${esc(degerT(x))}</b>${kayT(x.d === false ? "" : x.y)} <span class="ref">· ${esc(ref)}: ${esc(degerT(y))}${y.d === false ? "" : kayT(y.y)}</span>`);
     }
     return out;
   }
@@ -464,20 +472,20 @@
     const kes = xs => xs.slice(0, 6).join(", ") + (xs.length > 6 ? " …" : "");
     return (yeni.length ? `<div class="alt">yalnız bunda: ${esc(kes(yeni))}</div>` : "") + (eksik.length ? `<div class="alt">bunda olmayan: ${esc(kes(eksik))}</div>` : "");
   }
-  function farkSatir(a, b, etiket, cls, onc) {
+  function farkSatir(a, b, etiket, cls, ref) {
     const dp = Math.round(tot(b)) - Math.round(tot(a)), ws = K.reduce((s, k) => s + W[k.key], 0) || 1;
     const satirlar = [], gri = [];
     for (const k of K) {
       const v = W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws;
-      const md = maddeFark(a.gerekce[k.key], b.gerekce[k.key], onc, k.ad);
+      const md = maddeFark(a.gerekce[k.key], b.gerekce[k.key], ref, k.ad);
       if (!md.length && Math.abs(v) < 0.5) continue;
       const ek = k.key === "cesit" ? icecekEk(a, b) : "";
       if (Math.abs(v) >= 0.5) satirlar.push([Math.abs(v), `<div class="fkr ${v > 0 ? "art" : "eks"}"><span class="pv">${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span><div><b>${esc(k.ad)}</b><div>${md.join("<br>") || "—"}</div>${ek}</div></div>`]);
       else gri.push(...md.map(t => `<b>${esc(k.ad)}</b>: ${t} <span class="note">· puana etkisi çok küçük</span>`));
     }
-    gri.push(...maddeFark(a.digerOz, b.digerOz, onc).map(t => t + ' <span class="note">· puana girmiyor</span>'));
+    gri.push(...maddeFark(a.digerOz, b.digerOz, ref).map(t => t + ' <span class="note">· puana girmiyor</span>'));
     satirlar.sort((x, y) => y[0] - x[0]);
-    return `<div class="fkl ${cls}"><div class="fkh"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
+    return `<div class="fkl ${cls}"><div class="fkh"><span class="lb">${etiket}</span>
       <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span></div>
       ${satirlar.map(x => x[1]).join("")}${gri.length ? `<div class="fkr nt"><span class="pv">·</span><div>${gri.join("<br>")}</div></div>` : ""}
       ${!satirlar.length && !gri.length ? '<div class="grp-l">özellik farkı yok</div>' : ""}</div>`;
@@ -495,22 +503,28 @@
       (!st.tip || m.tip === st.tip) && (!st.q || m.ad.toLowerCase().includes(st.q)) &&
       (!st.ogutucu || m.ozet.ogutucu) && (!st.sut || m.ozet.sut === "Otomatik") &&
       (!st.uygulama || m.ozet.uygulama) && (!st.soguk || m.icecek.sogukKahve !== "Yok") && (!st.sogukSut || m.icecek.sogukSut) && (!st.max || m.fiyat <= st.max));
-    xs = xs.slice().sort((a, b) => { const x = key(a, st.sort), y = key(b, st.sort); return (x > y ? 1 : x < y ? -1 : a.fiyat - b.fiyat) * st.dir; });
-    document.getElementById("count").textContent = xs.length + " / " + M.length + " model" + (st.tip ? " · " + st.tip : "");
+    const pins = PIN.map(id => M.find(m => m.id === id)).filter(Boolean);
+    xs = xs.filter(m => !PIN.includes(m.id)).sort((a, b) => { const x = key(a, st.sort), y = key(b, st.sort); return (x > y ? 1 : x < y ? -1 : a.fiyat - b.fiyat) * st.dir; });
+    xs = [...pins, ...xs];
+    document.getElementById("count").textContent = xs.length + " / " + M.length + " model" + (st.tip ? " · " + st.tip : "") + (pins.length ? " · en üstte sabit: " + pins.map(kod).join(", ") : "");
     const arrow = s => st.sort === s ? (st.dir > 0 ? " ↑" : " ↓") : "";
     const kk = st.sort.startsWith("k:") ? K.find(k => "k:" + k.key === st.sort) : null;
     const cols = COLS.slice(); if (kk) cols.splice(4, 0, [kk.ad, st.sort, "r"]);
     list.innerHTML = "<thead><tr>" + cols.map(([t, s, c], i) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s && i ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
       xs.map((m, n) => {
         const i = m.icecek, ncol = cols.length;
-        const fk = n === 0
-          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l" style="white-space:normal;line-height:1.9">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span> · <span class="kay">resmi</span> = De'Longhi resmi sayfası, <span class="kay">Epey</span> = resmi sayfada yazmıyor, Epey'den</span></div></td></tr>`
-          : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p", "öncekinde")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "", "ilk modelde") : ""}</td></tr>`;
+        const isPin = n < pins.length;
+        const LEJ = `<span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span> · <span class="kay">resmi</span> = De'Longhi resmi sayfası, <span class="kay">Epey</span> = resmi sayfada yazmıyor, Epey'den · "yazmıyor" = ne resmi sayfada ne Epey'de geçiyor`;
+        const fkIc = n === 0
+          ? `<div class="fkl p"><span class="grp-l" style="white-space:normal;line-height:1.9">📌 Karşılaştırma makinesi${pins.length > 1 ? "leri" : ""}: ${pins.map(p => esc(kod(p))).join(" ve ")}. Aşağıdaki her makine bunlarla karşılaştırılır; artı/eksi bu makinenin onlara göre farkıdır. Sabitlemeyi değiştirmek için bir makineye tıkla. · ${LEJ}</span></div>`
+          : isPin ? farkSatir(pins[0], m, kod(pins[0]) + " karşısında", "p", kod(pins[0]))
+          : pins.map((p, j) => farkSatir(p, m, kod(p) + " karşısında", j ? "" : "p", kod(p))).join("");
+        const fk = `<tr class="fk${isPin ? " pinr" : ""}"><td colspan="${ncol}">${fkIc}</td></tr>`;
         const vr = m.varyant ? `<span class="sub">${esc(varOzet(m.varyant))}</span>` : "";
-        return `<tr data-id="${m.id}" class="has-fk">
+        return `<tr data-id="${m.id}" class="has-fk${isPin ? " pinr" : ""}">
           <td class="r dash">${sira.get(m.id)}</td>
           <td class="hide-s"><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
-          <td><div class="mname">${esc(m.ad.replace(/^DeLonghi /, ""))}</div>${vr}</td>
+          <td><div class="mname">${isPin ? "📌 " : ""}${esc(m.ad.replace(/^DeLonghi /, ""))}</div>${vr}</td>
           <td class="r">${rozet(tot(m))}</td>
           ${kk ? `<td class="r">${rozet(m.puan[kk.key])}</td>` : ""}
           <td class="hide-s"><span class="${tipCls(m.tip)}">${m.tip}</span></td>
@@ -571,6 +585,7 @@
             <div class="price"><div class="l">Resmi mağaza${m.resmiKod ? " · " + esc(m.resmiKod) : ""}</div><div class="v">${m.resmi ? tl(m.resmi) : "—"}</div></div>
           </div>
           ${m.varyant ? `<p class="note">${m.varyant.map(v => `${VAR_AD(v)}: <a href="${v.url}" target="_blank" rel="noopener">${esc(kisa(v))} ↗</a> · ${tl(v.fiyat)}`).join("<br>")}</p>` : ""}
+          <div class="links"><button class="btn" id="pinbtn">${PIN.includes(m.id) ? "📌 Karşılaştırmadan çıkar" : "📌 Karşılaştırma makinesi yap"}</button></div>
           <div class="links"><a href="${m.url}" target="_blank" rel="noopener">Epey'de tüm fiyatlar ↗</a>${m.resmiKod ? `<a href="https://shop.delonghi.com.tr/arama?q=${encodeURIComponent(m.resmiKod)}" target="_blank" rel="noopener">De'Longhi resmi ↗</a>` : ""}</div>
         </div>
         <button class="close" aria-label="Kapat">×</button>
@@ -582,7 +597,7 @@
           `<div class="brow"><div>${esc(k.ad)} <span class="bw">önem ${W[k.key]}</span></div><div class="bt"><div class="bf" style="width:${m.puan[k.key]}%;background:${renk(m.puan[k.key])}"></div></div><div class="r num">${m.puan[k.key]}</div></div>`).join("")}</div>
         <h4>Puanın dayanağı <small class="note">· her özellik ve kaynağı</small></h4>
         <div class="scroll"><table class="tbl"><thead><tr><th>Kriter</th><th>Özellik</th><th>Bu makinede</th><th class="r">Puan</th><th>Kaynak</th></tr></thead><tbody>${K.slice().sort((a, b) => W[b.key] - W[a.key]).map(k =>
-          m.gerekce[k.key].map((x, j) => `<tr><td>${j ? "" : `<b>${esc(k.ad)}</b> <span class="note">${m.puan[k.key]}</span>`}</td><td>${esc(x.ad)}</td><td>${typeof x.d === "boolean" ? (x.d ? '<span class="yes">var</span>' : '<span class="no">yok</span>') : esc(x.d)}</td><td class="r num">${x.p}</td><td>${x.y === "resmi" ? '<span class="kay">resmi</span>' : x.y === "Epey" ? '<span class="kay">Epey</span>' : x.y === "tip" ? '<span class="note">tip</span>' : '<span class="note">iki kaynakta da yok</span>'}</td></tr>`).join("")).join("")}</tbody></table></div>
+          m.gerekce[k.key].map((x, j) => `<tr><td>${j ? "" : `<b>${esc(k.ad)}</b> <span class="note">${m.puan[k.key]}</span>`}</td><td>${esc(x.ad)}</td><td>${typeof x.d === "boolean" ? (x.d ? '<span class="yes">var</span>' : `<span class="no">${x.y === "resmi" ? "yok" : "yazmıyor"}</span>`) : esc(x.d)}</td><td class="r num">${x.p}</td><td>${x.y === "resmi" ? '<span class="kay">resmi</span>' : x.y === "Epey" ? '<span class="kay">Epey</span>' : x.y === "tip" ? '<span class="note">tip</span>' : '<span class="note">iki kaynakta da yok</span>'}</td></tr>`).join("")).join("")}</tbody></table></div>
         <h4>Fiyatı belirleyenler</h4>
         <ul class="why-list">${m.etiket.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         <h4>En ucuz teklifler</h4>
@@ -593,6 +608,11 @@
         <h4>Tüm özellikler <small class="note">· Epey</small></h4>
         <table class="tbl">${spec}</table>
       </div>`;
+    dlg.querySelector("#pinbtn").onclick = () => {
+      PIN = PIN.includes(m.id) ? PIN.filter(x => x !== m.id) : [...PIN, m.id].slice(-2);
+      if (!PIN.length) PIN = PIN_VARS.slice();
+      pinKaydet(); render(); open(m.id);
+    };
     dlg.querySelector(".close").onclick = () => history.replaceState(null, "", location.pathname) || dlg.close();
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
