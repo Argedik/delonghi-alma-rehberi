@@ -114,6 +114,30 @@
   .links a { color: var(--accent); margin-right: 14px; }
   .foot { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
 
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pod { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--bg); }
+  .pod:hover { border-color: var(--accent); }
+  .pod img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--line); }
+  .pod .rk { font-size: 12px; color: var(--muted); }
+  .pod .nm { font-weight: 650; line-height: 1.25; margin: 2px 0 4px; }
+  .pod .sc { font-size: 13px; }
+  .score { display: inline-block; min-width: 42px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 99px; color: #fff; }
+  .krit-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .btn { font: inherit; font-size: 13px; background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .w { display: flex; align-items: center; gap: 8px; }
+  .w input[type=range] { width: 120px; accent-color: var(--accent); }
+  .w input[type=number] { width: 58px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; text-align: right; }
+  .sortbar { margin-bottom: 10px; }
+  .sortlbl { font-weight: 600; font-size: 14px; }
+  .sortbar select { font-weight: 600; min-width: 260px; }
+  .bars { display: grid; gap: 6px; }
+  .brow { display: grid; grid-template-columns: 170px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; }
+  .brow .bt { height: 8px; background: var(--chip); border-radius: 99px; overflow: hidden; }
+  .brow .bf { height: 100%; background: var(--accent); border-radius: 99px; }
+  .brow .bw { color: var(--muted); font-size: 11px; }
+  @media (max-width: 860px) { .podium { grid-template-columns: 1fr; } .brow { grid-template-columns: 120px 1fr 34px; } .w input[type=range] { width: 80px; } .sortbar select { min-width: 0; flex: 1; } }
+
   @media (max-width: 860px) {
     .stats { grid-template-columns: 1fr 1fr; }
     .rung, .axis { grid-template-columns: 120px 1fr; }
@@ -139,11 +163,26 @@
   <div class="stats" id="stats"></div>
 
   <section>
+    <h2>En iyi makineler <small>aşağıdaki önem puanlarına göre · önemi değiştirince sıralama anında güncellenir</small></h2>
+    <div class="podium" id="podium"></div>
+  </section>
+
+  <section>
+    <h2>Kriterler ve önem puanları <small>her kriter 0–100 puanlanır · toplam = önem ağırlıklı ortalama</small></h2>
+    <div class="scroll"><table class="tbl" id="kriter"></table></div>
+    <div class="krit-foot"><button id="reset" class="btn">Varsayılan önem puanları</button><span class="note" id="wsum"></span></div>
+  </section>
+
+  <section>
     <h2>Fiyat neden bu kadar farklı? <small>tipe göre fiyat aralığı · bir tipe tıkla, liste filtrelensin</small></h2>
     <div class="ladder" id="ladder"></div>
   </section>
 
   <section>
+    <div class="filters sortbar">
+      <label for="sort" class="sortlbl">Sırala</label>
+      <select id="sort" aria-label="Sıralama ölçütü"></select>
+    </div>
     <div class="filters">
       <input type="search" id="q" placeholder="Model ara: Magnifica, EC685, Rivelia…" aria-label="Model ara">
       <label class="tg" data-f="ogutucu"><input type="checkbox">Öğütücülü</label>
@@ -177,7 +216,51 @@
   document.getElementById("meta").textContent = "Veri: " + tarih + " · " + R.kaynak;
   document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde alınmıştır; satın almadan önce satıcıdan doğrulayın. Özellikler Epey'den; ⚠ işaretli satırlar resmi sayfayla çelişir.";
 
-  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, resmi: false, catisma: false, max: null, sort: "fiyat", dir: 1 };
+  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, resmi: false, catisma: false, max: null, sort: "puan", dir: -1 };
+
+  // Kriterler ve önem puanları (tarayıcıda hatırlanır)
+  const K = R.kriterler, VARS = Object.fromEntries(K.map(k => [k.key, k.agirlik]));
+  let W = { ...VARS };
+  try { const s = JSON.parse(localStorage.getItem("onem") || "null"); if (s) for (const k of K) if (typeof s[k.key] === "number") W[k.key] = s[k.key]; } catch (e) {}
+  const kaydet = () => { try { localStorage.setItem("onem", JSON.stringify(W)); } catch (e) {} };
+  const tot = m => { let a = 0, b = 0; for (const k of K) { a += W[k.key] * m.puan[k.key]; b += W[k.key]; } return b ? a / b : 0; };
+  const renk = v => v >= 75 ? "#2f7d4f" : v >= 60 ? "#7a6a1e" : v >= 45 ? "#a86400" : "#b3261e";
+  const rozet = v => `<span class="score" style="background:${renk(v)}">${Math.round(v)}</span>`;
+  let sira = new Map();
+  const siraHesapla = () => { sira = new Map(M.slice().sort((a, b) => tot(b) - tot(a) || a.fiyat - b.fiyat).map((m, i) => [m.id, i + 1])); };
+
+  const kt = document.getElementById("kriter");
+  kt.innerHTML = '<thead><tr><th>No</th><th>Kriter</th><th class="hide-m">Nasıl puanlanır</th><th>Önem (0–100)</th></tr></thead><tbody>' +
+    K.slice().sort((a, b) => b.agirlik - a.agirlik).map((k, i) => `<tr><td>${i + 1}</td><td><b>${esc(k.ad)}</b></td><td class="note hide-m">${esc(k.aciklama)}</td>
+      <td><div class="w"><input type="range" min="0" max="100" step="5" data-k="${k.key}" value="${W[k.key]}" aria-label="${esc(k.ad)} önemi"><input type="number" min="0" max="100" data-k="${k.key}" value="${W[k.key]}" aria-label="${esc(k.ad)} önemi"></div></td></tr>`).join("") + "</tbody>";
+  const wsum = () => { document.getElementById("wsum").textContent = "Toplam önem: " + K.reduce((a, k) => a + W[k.key], 0) + " · bir kriteri 0 yaparsan hesaba katılmaz."; };
+  kt.addEventListener("input", e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const v = Math.max(0, Math.min(100, +e.target.value || 0)); W[k] = v;
+    kt.querySelectorAll(`input[data-k="${k}"]`).forEach(x => { if (x !== e.target) x.value = v; });
+    kaydet(); guncelle();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    W = { ...VARS }; kaydet(); kt.querySelectorAll("input[data-k]").forEach(x => x.value = W[x.dataset.k]); guncelle();
+  });
+
+  // Sıralama kutusu
+  const SORTS = [["puan|-1", "Toplam puan (yüksekten düşüğe)"], ["puan|1", "Toplam puan (düşükten yükseğe)"],
+    ...K.slice().sort((a, b) => b.agirlik - a.agirlik).map(k => ["k:" + k.key + "|-1", k.ad + " puanı (yüksekten düşüğe)"]),
+    ["fiyat|1", "Fiyat (ucuzdan pahalıya)"], ["fiyat|-1", "Fiyat (pahalıdan ucuza)"], ["fark|1", "Resmi fiyata göre en indirimli"]];
+  const sel = document.getElementById("sort");
+  sel.innerHTML = SORTS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
+  sel.addEventListener("change", () => { const [s, d] = sel.value.split("|"); st.sort = s; st.dir = +d; render(); });
+  const selEsle = () => { const v = st.sort + "|" + st.dir; if ([...sel.options].some(o => o.value === v)) sel.value = v; };
+
+  function podium() {
+    document.getElementById("podium").innerHTML = M.slice().sort((a, b) => sira.get(a.id) - sira.get(b.id)).slice(0, 3).map(m =>
+      `<div class="pod" data-id="${m.id}"><img src="${m.img}" alt="" referrerpolicy="no-referrer"><div>
+        <div class="rk">${sira.get(m.id)}. sıra · ${esc(m.tip)}</div><div class="nm">${esc(m.ad.replace(/^DeLonghi /, ""))}</div>
+        <div class="sc">${rozet(tot(m))} <b class="num">${tl(m.fiyat)}</b></div></div></div>`).join("");
+  }
+  document.getElementById("podium").addEventListener("click", e => { const p = e.target.closest(".pod"); if (p) location.hash = p.dataset.id; });
+  function guncelle() { siraHesapla(); wsum(); podium(); render(); if (dlg.open && location.hash) open(location.hash.slice(1)); }
   const nCat = m => m.kontrol ? m.kontrol.catisma : -1;
   const kontrolHtml = m => {
     const k = m.kontrol;
@@ -223,18 +306,18 @@
   }));
 
   const COLS = [
-    ["", null, ""], ["Model", "ad", ""], ["Tip", "tip", "hide-s"], ["En düşük", "fiyat", "r"], ["Resmi", "resmi", "r hide-m"],
+    ["#", "puan", "r"], ["", null, "hide-s"], ["Model", "ad", ""], ["Puan", "puan", "r"], ["Tip", "tip", "hide-s"], ["En düşük", "fiyat", "r"], ["Resmi", "resmi", "r hide-m"],
     ["Fark", "fark", "r hide-s"], ["Basınç", "basinc", "r hide-m"], ["Su", "su", "r hide-m"], ["İçecek", "icecek", "r hide-m"],
     ["Süt", "sut", "hide-m"], ["Satıcı", "satici", "r hide-m"], ["Resmi kontrol", "kontrol", "r hide-s"],
   ];
-  const key = (m, s) => ({ ad: m.ad, tip: R.tipSira.indexOf(m.tip), fiyat: m.fiyat, resmi: m.resmi ?? Infinity, fark: fark(m) ?? Infinity,
+  const key = (m, s) => s.startsWith("k:") ? m.puan[s.slice(2)] : ({ puan: tot(m), ad: m.ad, tip: R.tipSira.indexOf(m.tip), fiyat: m.fiyat, resmi: m.resmi ?? Infinity, fark: fark(m) ?? Infinity,
     basinc: m.ozet.basinc ?? -1, su: parseFloat(m.ozet.su) * (/ml/.test(m.ozet.su) ? .001 : 1) || -1, icecek: m.ozet.icecekSayisi,
     sut: m.ozet.sut, satici: m.saticiSayisi, kontrol: -nCat(m) })[s];
 
   const list = document.getElementById("list");
   list.addEventListener("click", e => {
     const th = e.target.closest("th[data-s]");
-    if (th) { const s = th.dataset.s; st.dir = st.sort === s ? -st.dir : 1; st.sort = s; render(); return; }
+    if (th) { const s = th.dataset.s; st.dir = st.sort === s ? -st.dir : (s === "puan" || s.startsWith("k:") ? -1 : 1); st.sort = s; selEsle(); render(); return; }
     const tr = e.target.closest("tr[data-id]"); if (tr) location.hash = tr.dataset.id;
   });
 
@@ -246,12 +329,17 @@
     xs = xs.slice().sort((a, b) => { const x = key(a, st.sort), y = key(b, st.sort); return (x > y ? 1 : x < y ? -1 : a.fiyat - b.fiyat) * st.dir; });
     document.getElementById("count").textContent = xs.length + " / " + M.length + " model" + (st.tip ? " · " + st.tip : "");
     const arrow = s => st.sort === s ? (st.dir > 0 ? " ↑" : " ↓") : "";
-    list.innerHTML = "<thead><tr>" + COLS.map(([t, s, c]) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
+    const kk = st.sort.startsWith("k:") ? K.find(k => "k:" + k.key === st.sort) : null;
+    const cols = COLS.slice(); if (kk) cols.splice(4, 0, [kk.ad, st.sort, "r"]);
+    list.innerHTML = "<thead><tr>" + cols.map(([t, s, c], i) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s && i ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
       xs.map(m => {
         const f = fark(m);
         return `<tr data-id="${m.id}">
-          <td><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
+          <td class="r dash">${sira.get(m.id)}</td>
+          <td class="hide-s"><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
           <td><div class="mname">${esc(m.ad.replace(/^DeLonghi /, ""))}</div></td>
+          <td class="r">${rozet(tot(m))}</td>
+          ${kk ? `<td class="r">${rozet(m.puan[kk.key])}</td>` : ""}
           <td class="hide-s"><span class="${tipCls(m.tip)}">${m.tip}</span></td>
           <td class="r"><b>${tl(m.fiyat)}</b></td>
           <td class="r hide-m">${m.resmi ? tl(m.resmi) : '<span class="dash">—</span>'}</td>
@@ -306,6 +394,9 @@
         <button class="close" aria-label="Kapat">×</button>
       </div>
       <div class="dbody">
+        <h4>Puan kartı · ${rozet(tot(m))} <small class="note">${sira.get(m.id)}. sıra / ${M.length}</small></h4>
+        <div class="bars">${K.slice().sort((a, b) => W[b.key] - W[a.key]).map(k =>
+          `<div class="brow"><div>${esc(k.ad)} <span class="bw">önem ${W[k.key]}</span></div><div class="bt"><div class="bf" style="width:${m.puan[k.key]}%;background:${renk(m.puan[k.key])}"></div></div><div class="r num">${m.puan[k.key]}</div></div>`).join("")}</div>
         <h4>Fiyatı belirleyenler</h4>
         <ul class="why-list">${m.etiket.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         <h4>En ucuz teklifler</h4>
@@ -325,7 +416,7 @@
   const route = () => { const id = location.hash.slice(1); if (id) open(id); else if (dlg.open) dlg.close(); };
   window.addEventListener("hashchange", route);
 
-  render();
+  guncelle();
   route();
 </script>
 </body>

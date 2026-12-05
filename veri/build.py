@@ -3,7 +3,7 @@
 
 Çalıştırma (repo kökünden):  python3 veri/build.py
 """
-import json, re, pathlib
+import json, math, re, pathlib
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
 VERI = KOK / "veri"
@@ -221,12 +221,75 @@ for p in ham["P"]:
         "elle": elle.get(p["u"]),
     })
 
+# ---------------------------------------------------------------- Puanlama
+# Her kriter 0–100. Önem (ağırlık) 0–100; toplam = Σ ağırlık·puan / Σ ağırlık (sayfada değiştirilebilir).
+KRITERLER = [
+    ("kahve", "Kahve kalitesi", 95, "Tip: barista 100 › tam otomatik 80 › manuel espresso 60 › kombi 50 › kapsül 45 › filtre 25; aroma/sertlik ayarı +5."),
+    ("fp", "Fiyat/performans", 85, "Kahve, kolaylık, süt, bakım ve çeşit ortalamasının fiyatın kareköküne oranı; en iyisi 100."),
+    ("kolaylik", "Kullanım kolaylığı", 80, "Kapsül 95 › tam otomatik 90 › filtre 80 › kombi 55 › manuel 45 › barista 40; ekran/dokunmatik +5, tek tuş/kişiselleştirme +5."),
+    ("sut", "Süt içecekleri", 70, "Otomatik süt sistemi 100 › buhar çubuğu 55 › yok 0."),
+    ("bakim", "Bakım kolaylığı", 60, "Otomatik temizleme 25, çıkarılabilir demleme ünitesi 20, kireç uyarısı 15, su filtresi 15, otomatik durulama 10, çıkarılabilir tepsi 10, bulaşık makinesi 5."),
+    ("fiyat", "Uygun fiyat", 55, "Log ölçek: 5.000 TL = 100, 260.000 TL = 0."),
+    ("guven", "Satın alma güvencesi", 50, "Satıcı sayısı (10+ = 40), resmi mağazada var 30, resmi fiyatın altında 20/10, Epey verisi resmiyle uyumlu 10 (çelişki başına −5)."),
+    ("cesit", "İçecek çeşitliliği", 45, "Epey'deki içecek türü sayısı; 15 ve üstü = 100."),
+    ("kapasite", "Kapasite", 35, "Su haznesi (1 L = 30, 2 L+ = 100) %70 + çekirdek haznesi (500 g = 100) %30."),
+    ("akilli", "Akıllı özellikler", 20, "Mobil uygulama/Wi-Fi 100; renkli/LCD/dokunmatik ekran 50; yok 0."),
+]
+TIP_KAHVE = {"Barista": 100, "Tam otomatik": 80, "Manuel espresso": 60, "Kombi": 50, "Kapsül": 45, "Filtre": 25}
+TIP_KOLAY = {"Kapsül": 95, "Tam otomatik": 90, "Filtre": 80, "Kombi": 55, "Manuel espresso": 45, "Barista": 40}
+lmin, lmax = math.log(5000), math.log(260000)
+
+
+def puanla(m):
+    duz = {k: v for rows in m["ozellik"].values() for k, v in rows}
+    diger = duz.get("Diğer Özellikler", "")
+    o = m["ozet"]
+    p = {}
+    p["kahve"] = min(100, TIP_KAHVE[m["tip"]] + (5 if re.search(r"Aroma|Kahve Sertlik", diger) and m["tip"] != "Filtre" else 0))
+    p["kolaylik"] = min(100, TIP_KOLAY[m["tip"]]
+                        + (5 if re.search(r"Dokunmatik|LCD|LED Ekran|Dijital Kontrol", diger) else 0)
+                        + (5 if re.search(r"Tek Tuşla|Kişiselleştirme", diger) else 0))
+    p["sut"] = {"Otomatik": 100, "Buhar çubuğu": 55, "Yok": 0}[o["sut"]]
+    p["cesit"] = round(min(o["icecekSayisi"], 15) / 15 * 100)
+    b = 0
+    for desen, puan in [(r"Otomatik Temizleme", 25), (r"Çıkarılabilir Demleme", 20), (r"Kireç", 15),
+                        (r"Otomatik Durulama", 10), (r"Çıkarılabilir Damlama", 10), (r"Bulaşık Makinesi", 5)]:
+        b += puan if re.search(desen, diger) else 0
+    b += 15 if duz.get("Su Filtre Sistemi") == "Var" or "Su Filtresi" in diger else 0
+    p["bakim"] = min(100, b)
+    su = litre(o["su"]) or 0
+    cek = sayi(duz.get("Çekirdek Haznesi")) or 0
+    su_p = 0 if su <= 0 else max(0, min(100, 30 + (su - 1) * 70))
+    p["kapasite"] = round(0.7 * su_p + 0.3 * min(100, cek / 500 * 100))
+    p["akilli"] = 100 if o["uygulama"] else 50 if re.search(r"LCD|Dokunmatik|LED Ekran|Dijital Kontrol", diger) else 0
+    p["fiyat"] = round(max(0, min(100, 100 * (lmax - math.log(m["fiyat"])) / (lmax - lmin))))
+    g = min(m["saticiSayisi"], 10) * 4
+    g += 30 if m["resmi"] else 0
+    if m["resmi"]:
+        f = m["fiyat"] / m["resmi"] - 1
+        g += 20 if f <= -0.10 else 10 if f <= 0 else 0
+    k = m["kontrol"]
+    if k and k["durum"] in ("otomatik", "elle"):
+        g += max(-10, 10 - 5 * k["catisma"])
+    p["guven"] = max(0, min(100, g))
+    perf = (p["kahve"] + p["kolaylik"] + p["sut"] + p["bakim"] + p["cesit"]) / 5
+    p["_fp"] = perf / math.sqrt(m["fiyat"] / 1000)
+    return {k: round(v) if not k.startswith("_") else v for k, v in p.items()}
+
+
+for m in modeller:
+    m["puan"] = puanla(m)
+en_fp = max(m["puan"]["_fp"] for m in modeller)
+for m in modeller:
+    m["puan"]["fp"] = round(m["puan"].pop("_fp") / en_fp * 100)
+
 modeller.sort(key=lambda m: m["fiyat"])
 cikti = {
     "tarih": TARIH,
     "kaynak": "epey.com (DeLonghi · Satıştakiler) + shop.delonghi.com.tr",
     "tipSira": TIP_SIRA,
     "tipAciklama": TIP_ACIKLAMA,
+    "kriterler": [{"key": k, "ad": a, "agirlik": w, "aciklama": d} for k, a, w, d in KRITERLER],
     "modeller": modeller,
 }
 (KOK / "data.js").write_text(
@@ -239,9 +302,6 @@ print(f"{len(modeller)} model, {esles} resmi fiyat eşleşti")
 from collections import Counter
 print(Counter(m["tip"] for m in modeller))
 print(Counter((m["kontrol"] or {}).get("durum", "yok") for m in modeller))
-for m in modeller:
-    k = m["kontrol"]
-    if k and k.get("satirlar"):
-        for s in k["satirlar"]:
-            if s[3] == "catisma":
-                print(f"  ⚠ {m['ad']}: {s[0]} resmi={s[1]} epey={s[2]}")
+toplam = lambda m: sum(w * m["puan"][k] for k, _, w, _ in KRITERLER) / sum(w for _, _, w, _ in KRITERLER)
+for m in sorted(modeller, key=toplam, reverse=True)[:12]:
+    print(f"  {toplam(m):5.1f}  {m['fiyat']:>9.0f}  {m['tip']:15} {m['ad']}  {m['puan']}")

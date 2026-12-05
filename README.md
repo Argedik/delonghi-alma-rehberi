@@ -15,6 +15,8 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 ## İçerik
 
 - Satıştaki **71 De'Longhi** modeli (05.12.2026): tip, en düşük fiyat, resmi fiyat, fark, basınç, su haznesi, içecek sayısı, süt sistemi
+- 10 kriterle puanlama (kahve kalitesi, fiyat/performans, kolaylık, süt, bakım, uygun fiyat, güvence, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
+- "Sırala" kutusu: toplam puan, tek bir kriter, fiyat ya da resmi fiyata göre indirim
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
 - Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, resmi mağazada var, üst fiyat; sütunlara tıklayarak sıralama
 - Resmi mağazada teknik özelliği olan 31 model için Epey ↔ resmi karşılaştırma (basınç, su haznesi, ağırlık, güç, çekirdek haznesi, fincan); çelişkiler ⚠ ile işaretli
