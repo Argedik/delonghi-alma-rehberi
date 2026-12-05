@@ -315,7 +315,7 @@
     : `<span title="${esc([...i.sicak, ...i.soguk].join(", "))}"><b>${i.kahveSayisi}</b><span class="sub">${i.sicak.length} sıcak${i.soguk.length ? " · " + i.soguk.length + " soğuk" : ""}</span></span>`;
   const sutHtml = i => i.sut === "Yok" ? '<span class="no">Yok</span>' : `<span class="${i.sut === "Otomatik" ? "yes" : ""}">${SUT_AD[i.sut]}</span>${i.sutAd ? `<span class="sub">${esc(i.sutAd)}</span>` : ""}`;
   const sogukHtml = i => i.sogukKahve === "Yok" ? '<span class="no">Yok</span>'
-    : `<span class="yes" title="${esc(i.soguk.join(", "))}">${i.sogukKahve === "Cold Brew" ? "Cold Brew + buzlu" : "Buzlu"}</span><span class="sub">${i.soguk.length} tarif</span>`;
+    : `<span class="yes" title="${esc(i.soguk.join(", "))}">${i.sogukKahve === "Cold Brew" ? "Cold Brew + buzlu" : "Buzlu"}</span>`;
   const sogukSutHtml = i => i.sogukSut ? '<span class="yes">Var</span>' : '<span class="no">Yok</span>';
 
   const list = document.getElementById("list");
