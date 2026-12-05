@@ -4,81 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>De'Longhi Alma Rehberi</title>
+<meta name="description" content="Türkiye'de satıştaki tüm De'Longhi kahve makineleri: özellikler, en düşük fiyatlar, resmi fiyatla karşılaştırma.">
 <style>
   :root {
     --bg: #f6f2ec; --panel: #ffffff; --ink: #2a1f17; --muted: #7a6a5c; --line: #e7ddd1;
     --accent: #8a4b22; --accent-soft: #f3e5d8; --good: #2f7d4f; --good-soft: #e3f2e8;
-    --warn: #a86400; --warn-soft: #fdf0d9; --chip: #efe7dd;
+    --warn: #a86400; --warn-soft: #fdf0d9; --bad: #b3261e; --chip: #efe7dd; --shadow: 0 10px 40px rgba(42,31,23,.18);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #17120e; --panel: #211a15; --ink: #f1e8df; --muted: #b3a291; --line: #3a2f27;
       --accent: #e0a172; --accent-soft: #3a2a1e; --good: #7fd19d; --good-soft: #1d3326;
-      --warn: #f2b660; --warn-soft: #3a2c15; --chip: #2e251e;
+      --warn: #f2b660; --warn-soft: #3a2c15; --bad: #ff8a80; --chip: #2e251e; --shadow: 0 10px 40px rgba(0,0,0,.5);
     }
   }
   :root[data-theme="dark"] {
     --bg: #17120e; --panel: #211a15; --ink: #f1e8df; --muted: #b3a291; --line: #3a2f27;
     --accent: #e0a172; --accent-soft: #3a2a1e; --good: #7fd19d; --good-soft: #1d3326;
-    --warn: #f2b660; --warn-soft: #3a2c15; --chip: #2e251e;
+    --warn: #f2b660; --warn-soft: #3a2c15; --bad: #ff8a80; --chip: #2e251e; --shadow: 0 10px 40px rgba(0,0,0,.5);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
   header h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
   header .meta { color: var(--muted); font-size: 13px; }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
-  h2 { font-size: 17px; margin: 0 0 14px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
   h2 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
 
-  .hero { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
-  .hero .img { background: #fff; border-radius: 12px; border: 1px solid var(--line); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
-  .hero img { max-width: 92%; max-height: 92%; }
-  .tag { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--muted); margin-right: 6px; }
-  .tag.rank { background: var(--accent); color: #fff; }
-  .hero h3 { font-size: 26px; margin: 8px 0 4px; letter-spacing: -.02em; }
-  .hero p { color: var(--muted); margin: 0 0 16px; max-width: 60ch; }
-  .prices { display: flex; gap: 12px; flex-wrap: wrap; }
-  .price { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 650; }
+
+  .ladder { display: grid; gap: 8px; }
+  .rung { display: grid; grid-template-columns: 170px 1fr 220px; gap: 14px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+  .rung:hover { background: var(--chip); }
+  .rung.on { border-color: var(--accent); background: var(--accent-soft); }
+  .rung b { display: block; font-size: 14px; }
+  .rung .c { color: var(--muted); font-size: 12px; }
+  .track { position: relative; height: 10px; background: var(--chip); border-radius: 99px; }
+  .bar { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 99px; min-width: 10px; opacity: .85; }
+  .rung .rng { font-size: 13px; text-align: right; }
+  .rung .why { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; display: none; }
+  .rung.on .why { display: block; }
+  .axis { display: grid; grid-template-columns: 170px 1fr 220px; gap: 14px; color: var(--muted); font-size: 11px; padding: 0 10px; }
+  .ticks { position: relative; height: 16px; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks span:first-child { transform: none; }
+  .ticks span:last-child { transform: translateX(-100%); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .filters input[type=search], .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+  .filters input[type=search] { flex: 1 1 220px; min-width: 0; }
+  .tg { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; user-select: none; background: var(--bg); }
+  .tg input { display: none; }
+  .tg.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .count { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+
+  .scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tbl th[data-s] { cursor: pointer; }
+  .tbl th[data-s]:hover { color: var(--ink); }
+  .tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #list tbody tr { cursor: pointer; }
+  #list tbody tr:hover td { background: var(--chip); }
+  .thumb { width: 44px; height: 44px; border-radius: 8px; background: #fff; border: 1px solid var(--line); object-fit: contain; display: block; }
+  .mname { font-weight: 600; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
+  .t-Filtre { background: #f3e5d8; color: #8a4b22; }
+  .t-Kapsül { background: #e8e4f6; color: #5a3fa0; }
+  .t-Manuel { background: #e2eef8; color: #24609a; }
+  .t-Kombi { background: #e6f0e1; color: #3f6b2b; }
+  .t-Tam { background: #f6e3e3; color: #9a2f2f; }
+  .t-Barista { background: #2a1f17; color: #f3e5d8; }
+  .down { color: var(--good); } .up { color: var(--bad); }
+  .dash { color: var(--muted); }
+  .yes { color: var(--good); }
+
+  dialog { border: 0; padding: 0; border-radius: 16px; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(20,14,10,.55); }
+  .dhead { display: grid; grid-template-columns: 160px 1fr auto; gap: 18px; padding: 20px; border-bottom: 1px solid var(--line); align-items: start; }
+  .dhead .img { background: #fff; border-radius: 12px; border: 1px solid var(--line); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+  .dhead img { max-width: 92%; max-height: 92%; }
+  .dhead h3 { margin: 6px 0 10px; font-size: 22px; letter-spacing: -.01em; }
+  .close { background: var(--chip); border: 0; color: var(--ink); font-size: 20px; width: 36px; height: 36px; border-radius: 99px; cursor: pointer; }
+  .prices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .price { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 130px; }
   .price .l { font-size: 12px; color: var(--muted); }
-  .price .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .price .v { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .price.best { background: var(--good-soft); border-color: transparent; }
   .price.best .v { color: var(--good); }
-  .price.off .v { color: var(--accent); }
-  .links { margin-top: 14px; font-size: 13px; }
+  .dbody { padding: 4px 20px 20px; }
+  .dbody h4 { font-size: 14px; margin: 18px 0 8px; }
+  .why-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .why-list li { background: var(--accent-soft); border-radius: 9px; padding: 8px 12px; font-size: 14px; }
+  .grp td { background: var(--chip); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 5px 8px; }
+  tr.warn td { background: var(--warn-soft); }
+  tr.warn .note { color: var(--warn); }
+  .note { color: var(--muted); font-size: 13px; }
+  .links { margin-top: 12px; font-size: 13px; }
   .links a { color: var(--accent); margin-right: 14px; }
-
-  .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .why div { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; }
-  .why b { display: block; margin-bottom: 4px; font-size: 14px; }
-  .why span { color: var(--muted); font-size: 13px; }
-
-  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .tbl th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .tbl tr:last-child td { border-bottom: 0; }
-  .tbl .grp td { background: var(--chip); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 10px; }
-  .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tbl .note { color: var(--muted); font-size: 13px; }
-  .tbl tr.warn td { background: var(--warn-soft); }
-  .tbl tr.warn .note { color: var(--warn); }
-  .tbl tr.sel td { background: var(--good-soft); font-weight: 600; }
-  .dash { color: var(--muted); }
-  .scroll { overflow-x: auto; }
-  .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
-  .chip.f { background: var(--accent-soft); color: var(--accent); }
-  a.plain { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
   .foot { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
 
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; }
-    .hero .img { max-width: 220px; }
-    .why { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .rung, .axis { grid-template-columns: 120px 1fr; }
+    .rung .rng { grid-column: 1 / -1; text-align: left; margin-top: -6px; }
+    .axis div:last-child { display: none; }
     .hide-m { display: none; }
+    .dhead { grid-template-columns: 90px 1fr auto; gap: 12px; padding: 16px; }
+    .dhead h3 { font-size: 18px; }
+    .dbody { padding: 4px 16px 16px; }
+    section { padding: 16px; }
+    .scroll { margin: 0 -16px; padding: 0 16px; }
   }
-  @media (max-width: 460px) { .why { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .hide-s { display: none; } .price { min-width: 0; flex: 1 1 40%; } }
 </style>
 </head>
 <body>
@@ -88,76 +134,173 @@
     <div class="meta" id="meta"></div>
   </header>
 
-  <section class="hero" id="hero"></section>
+  <div class="stats" id="stats"></div>
 
   <section>
-    <h2>Neden bu kadar ucuz?</h2>
-    <div class="why" id="why"></div>
+    <h2>Fiyat neden bu kadar farklı? <small>tipe göre fiyat aralığı · bir tipe tıkla, liste filtrelensin</small></h2>
+    <div class="ladder" id="ladder"></div>
   </section>
 
   <section>
-    <h2>Tüm özellikler <small>Epey ve resmi De'Longhi sayfası yan yana · ⚠ = kaynaklar çelişiyor</small></h2>
-    <div class="scroll"><table class="tbl" id="spec"></table></div>
-  </section>
-
-  <section>
-    <h2>Satıcı fiyatları <small>düşükten yükseğe</small></h2>
-    <div class="scroll"><table class="tbl" id="sellers"></table></div>
-  </section>
-
-  <section>
-    <h2>Satıştaki en ucuz 14 De'Longhi <small>ilk 4 sıranın hepsi filtre kahve makinesi</small></h2>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Model ara: Magnifica, EC685, Rivelia…" aria-label="Model ara">
+      <label class="tg" data-f="ogutucu"><input type="checkbox">Öğütücülü</label>
+      <label class="tg" data-f="sut"><input type="checkbox">Otomatik süt</label>
+      <label class="tg" data-f="uygulama"><input type="checkbox">Uygulama/Wi-Fi</label>
+      <label class="tg" data-f="resmi"><input type="checkbox">Resmi mağazada var</label>
+      <select id="max" aria-label="Üst fiyat">
+        <option value="">Her fiyat</option><option>10000</option><option>20000</option><option>30000</option><option>50000</option><option>100000</option>
+      </select>
+    </div>
+    <div class="count" id="count"></div>
     <div class="scroll"><table class="tbl" id="list"></table></div>
   </section>
 
   <div class="foot" id="foot"></div>
 </div>
 
+<dialog id="dlg"></dialog>
+
 <script src="data.js"></script>
 <script>
-  const R = window.REHBER, U = R.urun;
-  const tl = n => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const val = v => v === "—" ? '<span class="dash">—</span>' : esc(v);
-  const indirim = Math.round((1 - U.enDusuk / U.resmiFiyat) * 100);
+  const R = window.REHBER, M = R.modeller;
+  const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+  const tl2 = n => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tipCls = t => "chip t-" + t.split(" ")[0];
+  const fark = m => m.resmi ? Math.round((m.fiyat / m.resmi - 1) * 100) : null;
+  const tarih = R.tarih.split("-").reverse().join(".");
 
-  document.getElementById("meta").textContent = "Veri: " + R.toplamaTarihi.split("-").reverse().join(".") + " · epey.com + shop.delonghi.com.tr";
+  document.getElementById("meta").textContent = "Veri: " + tarih + " · " + R.kaynak;
+  document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde alınmıştır; satın almadan önce satıcıdan doğrulayın. Özellikler Epey'den; ⚠ işaretli satırlar resmi sayfayla çelişir.";
 
-  document.getElementById("hero").innerHTML = `
-    <div class="img"><img src="${U.gorsel}" alt="${esc(U.ad)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'☕',style:'font-size:64px'}))"></div>
-    <div>
-      <span class="tag rank">#1 en ucuz</span><span class="tag">${esc(U.tip)}</span><span class="tag">${U.siteSayisi} site · ${U.fiyatSayisi} fiyat</span>
-      <h3>${esc(U.ad)}</h3>
-      <p>${esc(U.aciklama)}</p>
-      <div class="prices">
-        <div class="price best"><div class="l">Epey'de en düşük</div><div class="v">${tl(U.enDusuk)}</div></div>
-        <div class="price"><div class="l">Resmi mağaza</div><div class="v">${tl(U.resmiFiyat)}</div></div>
-        <div class="price off"><div class="l">Resmi fiyata göre</div><div class="v">−%${indirim}</div></div>
-      </div>
-      <div class="links"><a href="${U.epeyUrl}" target="_blank" rel="noopener">Epey sayfası ↗</a><a href="${U.resmiUrl}" target="_blank" rel="noopener">De'Longhi resmi ↗</a></div>
-    </div>`;
+  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, resmi: false, max: null, sort: "fiyat", dir: 1 };
 
-  document.getElementById("why").innerHTML = U.neden.map(n => `<div><b>${esc(n.baslik)}</b><span>${esc(n.metin)}</span></div>`).join("");
+  // İstatistik
+  const indirimli = M.filter(m => fark(m) !== null && fark(m) <= -15).length;
+  document.getElementById("stats").innerHTML = [
+    ["Satıştaki model", M.length],
+    ["En ucuz", tl(M[0].fiyat)],
+    ["En pahalı", tl(M[M.length - 1].fiyat)],
+    ["Resmi fiyatın %15+ altında", indirimli + " model"],
+  ].map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v num">${v}</div></div>`).join("");
 
-  let rows = '<thead><tr><th>Özellik</th><th>Epey</th><th>De\'Longhi resmi</th><th class="hide-m">Not</th></tr></thead><tbody>';
-  let grp = "";
-  for (const [g, k, e, r, n] of U.ozellikler) {
-    if (g !== grp) { rows += `<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`; grp = g; }
-    rows += `<tr class="${n.includes("⚠") ? "warn" : ""}"><td>${esc(k)}</td><td>${val(e)}</td><td>${val(r)}</td><td class="note hide-m">${esc(n)}</td></tr>`;
+  // Fiyat merdiveni (log ölçek)
+  const lo = Math.log(5000), hi = Math.log(300000), pos = v => ((Math.log(v) - lo) / (hi - lo)) * 100;
+  const ladder = document.getElementById("ladder");
+  ladder.innerHTML = R.tipSira.map(t => {
+    const xs = M.filter(m => m.tip === t).map(m => m.fiyat);
+    if (!xs.length) return "";
+    const a = Math.min(...xs), b = Math.max(...xs);
+    return `<div class="rung" data-t="${t}"><div><b>${t}</b><span class="c">${xs.length} model</span></div>
+      <div class="track"><div class="bar" style="left:${pos(a)}%;width:${Math.max(pos(b) - pos(a), 1)}%"></div></div>
+      <div class="rng num">${tl(a)} – ${tl(b)}</div><div class="why">${esc(R.tipAciklama[t])}</div></div>`;
+  }).join("") + `<div class="axis"><div></div><div class="ticks">${[[5000, "5 bin"], [10000, "10 bin"], [20000, "20 bin"], [50000, "50 bin"], [100000, "100 bin"], [250000, "250 bin"]]
+    .map(([v, l]) => `<span style="left:${pos(v)}%">${l}</span>`).join("")}</div><div></div></div>`;
+  ladder.addEventListener("click", e => {
+    const r = e.target.closest(".rung"); if (!r) return;
+    st.tip = st.tip === r.dataset.t ? null : r.dataset.t;
+    ladder.querySelectorAll(".rung").forEach(x => x.classList.toggle("on", x.dataset.t === st.tip));
+    render();
+  });
+
+  // Filtreler
+  document.getElementById("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); render(); });
+  document.getElementById("max").addEventListener("change", e => { st.max = e.target.value ? +e.target.value : null; render(); });
+  document.querySelectorAll(".tg").forEach(l => l.addEventListener("click", e => {
+    e.preventDefault(); const f = l.dataset.f; st[f] = !st[f]; l.classList.toggle("on", st[f]); render();
+  }));
+
+  const COLS = [
+    ["", null, ""], ["Model", "ad", ""], ["Tip", "tip", "hide-s"], ["En düşük", "fiyat", "r"], ["Resmi", "resmi", "r hide-m"],
+    ["Fark", "fark", "r hide-s"], ["Basınç", "basinc", "r hide-m"], ["Su", "su", "r hide-m"], ["İçecek", "icecek", "r hide-m"],
+    ["Süt", "sut", "hide-m"], ["Satıcı", "satici", "r hide-m"],
+  ];
+  const key = (m, s) => ({ ad: m.ad, tip: R.tipSira.indexOf(m.tip), fiyat: m.fiyat, resmi: m.resmi ?? Infinity, fark: fark(m) ?? Infinity,
+    basinc: m.ozet.basinc ?? -1, su: parseFloat(m.ozet.su) * (/ml/.test(m.ozet.su) ? .001 : 1) || -1, icecek: m.ozet.icecekSayisi,
+    sut: m.ozet.sut, satici: m.saticiSayisi })[s];
+
+  const list = document.getElementById("list");
+  list.addEventListener("click", e => {
+    const th = e.target.closest("th[data-s]");
+    if (th) { const s = th.dataset.s; st.dir = st.sort === s ? -st.dir : 1; st.sort = s; render(); return; }
+    const tr = e.target.closest("tr[data-id]"); if (tr) location.hash = tr.dataset.id;
+  });
+
+  function render() {
+    let xs = M.filter(m =>
+      (!st.tip || m.tip === st.tip) && (!st.q || m.ad.toLowerCase().includes(st.q)) &&
+      (!st.ogutucu || m.ozet.ogutucu) && (!st.sut || m.ozet.sut === "Otomatik") &&
+      (!st.uygulama || m.ozet.uygulama) && (!st.resmi || m.resmi) && (!st.max || m.fiyat <= st.max));
+    xs = xs.slice().sort((a, b) => { const x = key(a, st.sort), y = key(b, st.sort); return (x > y ? 1 : x < y ? -1 : a.fiyat - b.fiyat) * st.dir; });
+    document.getElementById("count").textContent = xs.length + " / " + M.length + " model" + (st.tip ? " · " + st.tip : "");
+    const arrow = s => st.sort === s ? (st.dir > 0 ? " ↑" : " ↓") : "";
+    list.innerHTML = "<thead><tr>" + COLS.map(([t, s, c]) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
+      xs.map(m => {
+        const f = fark(m);
+        return `<tr data-id="${m.id}">
+          <td><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
+          <td><div class="mname">${esc(m.ad.replace(/^DeLonghi /, ""))}</div></td>
+          <td class="hide-s"><span class="${tipCls(m.tip)}">${m.tip}</span></td>
+          <td class="r"><b>${tl(m.fiyat)}</b></td>
+          <td class="r hide-m">${m.resmi ? tl(m.resmi) : '<span class="dash">—</span>'}</td>
+          <td class="r hide-s ${f == null ? "dash" : f < 0 ? "down" : f > 0 ? "up" : ""}">${f == null ? "—" : (f > 0 ? "+" : "") + f + "%"}</td>
+          <td class="r hide-m">${m.ozet.basinc ? m.ozet.basinc + " bar" : '<span class="dash">—</span>'}</td>
+          <td class="r hide-m">${esc(m.ozet.su || "—")}</td>
+          <td class="r hide-m">${m.ozet.icecekSayisi}</td>
+          <td class="hide-m">${m.ozet.sut === "Yok" ? '<span class="dash">Yok</span>' : m.ozet.sut}</td>
+          <td class="r hide-m">${m.saticiSayisi}</td></tr>`;
+      }).join("") + "</tbody>";
   }
-  document.getElementById("spec").innerHTML = rows + "</tbody>";
 
-  document.getElementById("sellers").innerHTML =
-    '<thead><tr><th>#</th><th>Satıcı</th><th class="num">Fiyat</th><th class="num">Fark</th><th>Kargo</th><th class="hide-m">Not</th></tr></thead><tbody>' +
-    U.saticilar.map((s, i) => `<tr class="${i === 0 ? "sel" : ""}"><td>${i + 1}</td><td>${esc(s.satici)}</td><td class="num">${tl(s.fiyat)}</td><td class="num">${i === 0 ? "—" : "+" + tl(s.fiyat - U.enDusuk)}</td><td>${esc(s.kargo)}</td><td class="note hide-m">${esc(s.not)}</td></tr>`).join("") +
-    "</tbody>";
+  // Detay
+  const dlg = document.getElementById("dlg");
+  function open(id) {
+    const m = M.find(x => x.id === id); if (!m) return;
+    const f = fark(m);
+    let spec = "";
+    for (const [g, rows] of Object.entries(m.ozellik)) {
+      spec += `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>` + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+    }
+    const elle = m.elle ? `<h4>Resmi sayfadan ek bilgi <small class="note">· <a href="${m.elle.kaynak}" target="_blank" rel="noopener">kaynak ↗</a></small></h4>
+      <table class="tbl"><thead><tr><th>Özellik</th><th>De'Longhi resmi</th><th>Not</th></tr></thead><tbody>${m.elle.satirlar.map(([k, v, n]) =>
+        `<tr class="${n.includes("⚠") ? "warn" : ""}"><td>${esc(k)}</td><td>${esc(v)}</td><td class="note">${esc(n)}</td></tr>`).join("")}</tbody></table>` : "";
+    dlg.innerHTML = `
+      <div class="dhead">
+        <div class="img"><img src="${m.img}" alt="" referrerpolicy="no-referrer"></div>
+        <div>
+          <span class="${tipCls(m.tip)}">${m.tip}</span>
+          <h3>${esc(m.ad)}</h3>
+          <div class="prices">
+            <div class="price best"><div class="l">En düşük (${m.saticiSayisi} teklif)</div><div class="v">${tl2(m.fiyat)}</div></div>
+            <div class="price"><div class="l">Resmi mağaza${m.resmiKod ? " · " + esc(m.resmiKod) : ""}</div><div class="v">${m.resmi ? tl(m.resmi) : "—"}</div></div>
+            ${f != null ? `<div class="price"><div class="l">Resmiye göre</div><div class="v ${f < 0 ? "down" : f > 0 ? "up" : ""}">${f > 0 ? "+" : ""}${f}%</div></div>` : ""}
+          </div>
+          <div class="links"><a href="${m.url}" target="_blank" rel="noopener">Epey'de tüm fiyatlar ↗</a>${m.resmiKod ? `<a href="https://shop.delonghi.com.tr/arama?q=${encodeURIComponent(m.resmiKod)}" target="_blank" rel="noopener">De'Longhi resmi ↗</a>` : ""}</div>
+        </div>
+        <button class="close" aria-label="Kapat">×</button>
+      </div>
+      <div class="dbody">
+        <h4>Fiyatı belirleyenler</h4>
+        <ul class="why-list">${m.etiket.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+        <h4>En ucuz teklifler</h4>
+        <div class="scroll"><table class="tbl"><thead><tr><th>Site</th><th>Satıcı</th><th class="r">Fiyat</th><th>Kargo</th></tr></thead><tbody>${m.teklifler.map(o =>
+          `<tr><td>${esc(o.site)}</td><td>${esc(o.satici) || '<span class="dash">—</span>'}</td><td class="r">${tl2(o.fiyat)}</td><td>${o.ucretsizKargo ? "Ücretsiz" : "+ Kargo"}</td></tr>`).join("")}</tbody></table></div>
+        <h4>Tüm özellikler <small class="note">· Epey</small></h4>
+        <table class="tbl">${spec}</table>
+        ${elle}
+      </div>`;
+    dlg.querySelector(".close").onclick = () => history.replaceState(null, "", location.pathname) || dlg.close();
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  dlg.addEventListener("click", e => { if (e.target === dlg) { history.replaceState(null, "", location.pathname); dlg.close(); } });
+  dlg.addEventListener("close", () => { if (location.hash) history.replaceState(null, "", location.pathname); });
+  const route = () => { const id = location.hash.slice(1); if (id) open(id); else if (dlg.open) dlg.close(); };
+  window.addEventListener("hashchange", route);
 
-  document.getElementById("list").innerHTML =
-    '<thead><tr><th>#</th><th>Model</th><th>Tip</th><th class="num">En düşük</th><th class="num hide-m">Su</th><th class="num hide-m">Güç</th><th class="num hide-m">Site</th></tr></thead><tbody>' +
-    R.enUcuzlar.map((m, i) => `<tr class="${i === 0 ? "sel" : ""}"><td>${i + 1}</td><td><a class="plain" href="${m.url}" target="_blank" rel="noopener">${esc(m.ad)}</a></td><td><span class="chip ${m.tip === "Filtre" ? "f" : ""}">${esc(m.tip)}</span></td><td class="num">${tl(m.fiyat)}</td><td class="num hide-m">${esc(m.kapasite)}</td><td class="num hide-m">${m.guc ? m.guc + " W" : "—"}</td><td class="num hide-m">${m.site}</td></tr>`).join("") +
-    "</tbody>";
-
-  document.getElementById("foot").textContent = "Fiyatlar " + R.toplamaTarihi.split("-").reverse().join(".") + " tarihinde alınmıştır; satın almadan önce satıcıdan doğrulayın.";
+  render();
+  route();
 </script>
 </body>
 </html>

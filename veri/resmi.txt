@@ -1,0 +1,55 @@
+EXAM420.55.BW|Rivelia Start|39990
+EXAM441.55.GR|Rivelia|46900
+ECAM320.61.G|Magnifica Plus|39900
+ECAM450.65.S|Eletta Explore|69900
+ECAM290.81.TB|Magnifica Evo|29900
+EC685.BK|Dedica|13900
+ECAM223.61.GB|Magnifica Start|25900
+EC890.GR|Dedica Duo|19490
+ECAM330.80.TXB|Magnifica Duo|39999
+ECAM330.80.BXB|Magnifica Duo|44900
+ECAM292.81.B|Magnifica Evo|31900
+ICM14011.BK|Filtre|5900
+EC9885.M|La Specialista Maestro|139900
+EC685.R|Dedica|13900
+ECAM310.60.B|Magnifica Evo Next|38900
+ECAM290.85.SBB|Magnifica Evo|32900
+EC9455.M|La Specialista Touch|59900
+ECAM450.86.T|Eletta Explore|69900
+EC890.PK|Dedica Duo|20900
+EC9255.M|La Specialista Arte Evo|59900
+EC885.GY|Dedica|19900
+ECAM452.67.G|Eletta Explore|69900
+ECAM220.60.B|Magnifica Start|22900
+ECAM310.80.SB|Magnifica Evo Next|30900
+EC9865.M|La Specialista Maestro|139900
+ICM16731|Filtre|9900
+ICM16710|Filtre|9900
+ICM16210.WS|Filtre|8900
+EC685.M|Dedica|13900
+ECOV311.BG|Icona Vintage|14900
+ICM16210.BK|Filtre|8900
+ECAM290.21.B|Magnifica Evo|24900
+ICM12011.BK|Filtre|5880
+ECAM470.85.MB|Eletta Ultra|89900
+EXAM420.55.WXL|Rivelia Start|39990
+EXAM420.55.GR|Rivelia Start|39990
+EXAM420.55.BXL|Rivelia Start|39990
+ECAM320.60.B|Magnifica Plus|39900
+EC9155.GR|La Specialista Arte|54900
+ECAM310.60.GB|Magnifica Evo Next|39900
+ECAM322.70.SB|Magnifica Plus|39900
+ECAM312.80.TB|Magnifica Evo Next|37900
+ECAM292.81.SB|Magnifica Evo|29900
+EC9155.W|La Specialista Arte|54900
+EC9155.YE|La Specialista Arte|54900
+ECAM220.51.B|Magnifica Start Pop|29900
+ECAM220.50.BG|Magnifica Start|29900
+ECAM290.83.TB|Magnifica Evo|36900
+ECAM450.65.G|Eletta Explore|69900
+ECAM630.75.TSM|PrimaDonna Aromatic|129900
+ECAM630.75.TM|PrimaDonna Aromatic|129900
+EC9255.T|La Specialista Arte Evo|59900
+BCO411.B|Combi|15999
+EC9555.M|La Specialista Opera|59900
+EC685.W|Dedica|13900

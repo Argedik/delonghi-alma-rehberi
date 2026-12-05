@@ -12,16 +12,25 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 
 İki kaynağın çeliştiği özellikler sayfada ⚠ ile işaretlenir.
 
-## Durum
+## İçerik
 
-- [x] En ucuz model (ICM 16210) için tam özellik sayfası
-- [ ] Satıştaki tüm modeller
-- [ ] Tip / fiyat / özellik filtreleri
+- Satıştaki **71 De'Longhi** modeli (05.12.2026): tip, en düşük fiyat, resmi fiyat, fark, basınç, su haznesi, içecek sayısı, süt sistemi
+- Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
+- Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, resmi mağazada var, üst fiyat; sütunlara tıklayarak sıralama
+- Her model için detay: fiyatı belirleyen etkenler, en ucuz 4 teklif, Epey'deki tüm özellikler; `#model-id` ile doğrudan bağlantı
 
-## Yerelde açma
+## Veri
+
+| Dosya | İçerik |
+|---|---|
+| `veri/epey.json` | Epey'den toplanan ham özellikler ve teklifler |
+| `veri/resmi.txt` | shop.delonghi.com.tr fiyat listesi (`kod\|seri\|fiyat`) |
+| `veri/elle.json` | Resmi sayfadan elle doğrulanan ek bilgiler |
+| `data.js` | Sayfanın okuduğu birleşik veri (üretilir) |
 
 ```bash
+python3 veri/build.py      # data.js'i yeniden üretir
 python3 -m http.server 5390
 ```
 
-Veriler `data.js` içindedir. Fiyatlar toplandığı tarihe aittir; satın almadan önce satıcıdan doğrulayın.
+Fiyatlar toplandığı tarihe aittir; satın almadan önce satıcıdan doğrulayın.
