@@ -448,7 +448,7 @@
   const KR_NEDEN = { kahve: "aroma ayarı", kolaylik: "ekran / tek tuş", bakim: "temizlik özellikleri", guven: "satıcı sayısı, resmi mağaza", kapasite: "çekirdek haznesi", akilli: "ekran", cesit: "soğuk/Cold Brew", sut: "süt sistemi" };
   // Tek liste: puanı değiştiren her kriter (yeşil artı, turuncu eksi) + nedeni; puana girmeyen farklar gri
   function farkSatir(a, b, etiket, cls) {
-    const dp = Math.round(tot(b)) - Math.round(tot(a)), df = b.fiyat - a.fiyat;
+    const dp = Math.round(tot(b)) - Math.round(tot(a));
     const ws = K.reduce((s, k) => s + W[k.key], 0) || 1, oz = ozFark(a, b);
     const kr = K.map(k => ({ k: k.key, ad: k.ad, v: W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws })).filter(x => Math.abs(x.v) >= 0.5)
       .sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
@@ -458,10 +458,9 @@
       return `<span class="${x.v > 0 ? "fp" : "fm"}"><b>${x.v > 0 ? "+" : "−"}${fsay(Math.abs(x.v))} ${esc(x.ad)}</b> · ${esc(n.length ? n.join(", ") : KR_NEDEN[x.k] || "")}</span>`;
     });
     const gri = oz.filter(o => !o.k || (!ks.has(o.k) && !(o.k === "kahve" || o.k === "kolaylik"))).map(o => `<span class="fn">${esc(o.t)} · ${o.k ? "puana etkisi çok küçük" : "puana girmiyor"}</span>`);
-    const fiyatT = Math.abs(df) < 1 ? "aynı fiyat" : "fiyat " + (df > 0 ? "+" : "−") + tl(Math.abs(df));
     return `<div class="fkl ${cls}"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
       <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span>
-      <span class="fn">${fiyatT}</span><span class="sep">|</span>
+      <span class="sep">|</span>
       ${items.length || gri.length ? items.join("") + gri.join("") : '<span class="grp-l">fark yok</span>'}</div>`;
   }
 

@@ -20,7 +20,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 - "Hepsinde ortak olan ve üstüne eklenenler": tüm makinelerin ortak tabanı (sıcak kahve → espresso) ve üstüne eklenen her özelliğin kaç makinede olduğu, en ucuz sahibi
 - "Kahve çeşitleri ne demek?": en çok çeşidi olan makinenin tüm içecekleri ve onda olmayıp başkalarında olanlar; her biri için ne olduğu ve bardaktaki kaba oranı (`veri/icecek-rehber.json`; oranlar genel tariftir, De'Longhi ml tablosu kullanılmadı)
 - "Sırala" kutusu: toplam puan (varsayılan: düşükten yükseğe), tek bir kriter, fiyat ya da kahve çeşidi
-- Her satırın altında fark şeridi: bir önceki satıra ve listenin ilk modeline göre puan ve fiyat farkı; puanı değiştiren her kriter nedeniyle birlikte tek listede (yeşil artı, turuncu eksi, gri puana girmeyen fark: öğütücü, basınç)
+- Her satırın altında fark şeridi: bir önceki satıra ve listenin ilk modeline göre puan farkı; puanı değiştiren her kriter nedeniyle birlikte tek listede (yeşil artı, turuncu eksi, gri puana girmeyen fark: öğütücü, basınç)
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
 - Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, soğuk kahve, soğuk süt köpüğü, üst fiyat; sütunlara tıklayarak sıralama
 - Resmi mağazada teknik özelliği olan 31 model için Epey ↔ resmi karşılaştırma (basınç, su haznesi, ağırlık, güç, çekirdek haznesi, fincan); çelişkiler ⚠ ile işaretli
