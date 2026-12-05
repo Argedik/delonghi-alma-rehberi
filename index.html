@@ -156,6 +156,34 @@
   .fm { background: var(--warn-soft); color: var(--bad); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
   .fn { background: var(--chip); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
   .fkl .sep { color: var(--line); }
+  .ozk { display: grid; gap: 8px; }
+  .ozk .row { display: grid; grid-template-columns: 34px 1fr 90px 1.1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+  .ozk .row.h { background: transparent; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding: 0 10px; }
+  .ozk .no { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ozk .base { border-left: 3px solid var(--accent); }
+  .ozk small { display: block; color: var(--muted); font-size: 12.5px; }
+  .ic-tbl td { vertical-align: top; }
+  .ic-tbl .ad { font-weight: 650; white-space: nowrap; }
+  .stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); min-width: 160px; }
+  .stack span { display: block; height: 100%; }
+  .stack-l { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .lej { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin: 6px 0 12px; }
+  .lej i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -2px; margin-right: 5px; }
+  .kay { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+  details > summary { cursor: pointer; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary h2::after { content: " ▾"; color: var(--muted); font-size: 13px; }
+  details:not([open]) > summary h2::after { content: " ▸"; }
+  .bilgi { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 0 0 12px; }
+  @media (max-width: 860px) { .ozk .row { grid-template-columns: 26px 1fr 64px; } .ozk .row > :nth-child(4) { grid-column: 2 / -1; } .ozk .row.h > :nth-child(4) { display: none; } }
+  @media (max-width: 860px) {
+    .ic-tbl thead { display: none; }
+    .ic-tbl tbody tr:not(.grp) { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "ad mk ky" "br br br" "ne ne ne"; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .ic-tbl tbody tr:not(.grp) td { border: 0; padding: 0; }
+    .ic-tbl td:nth-child(1) { grid-area: ad; } .ic-tbl td:nth-child(2) { grid-area: br; } .ic-tbl td:nth-child(3) { grid-area: ne; }
+    .ic-tbl td:nth-child(4) { grid-area: mk; } .ic-tbl td:nth-child(4)::after { content: " makine"; color: var(--muted); font-size: 12px; } .ic-tbl td:nth-child(5) { grid-area: ky; }
+    .ic-tbl tr.grp { display: block; } .ic-tbl tr.grp td { display: block; }
+  }
   @media (max-width: 860px) { .podium { grid-template-columns: 1fr; } .brow { grid-template-columns: 120px 1fr 34px; } .w input[type=range] { width: 80px; } .sortbar select { min-width: 0; flex: 1; } }
 
   @media (max-width: 860px) {
@@ -199,6 +227,18 @@
   </section>
 
   <section>
+    <h2>Hepsinde ortak olan ve üstüne eklenenler <small>bir makineyi diğerinden ayıran, bu tabana eklenen ya da eksik olan özelliktir</small></h2>
+    <div class="ozk" id="ortak"></div>
+  </section>
+
+  <section>
+    <details open>
+      <summary><h2>Kahve çeşitleri ne demek? <small id="ic-alt"></small></h2></summary>
+      <div id="rehber"></div>
+    </details>
+  </section>
+
+  <section>
     <div class="filters sortbar">
       <label for="sort" class="sortlbl">Sırala</label>
       <select id="sort" aria-label="Sıralama ölçütü"></select>
@@ -223,13 +263,14 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=6322704e29"></script>
+<script src="data.js?v=0149864abf"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
   const tl2 = n => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tipCls = t => "chip t-" + t.split(" ")[0];
+  const kisa = m => m.ad.replace(/^DeLonghi /, "");
   const fark = m => m.resmi ? Math.round((m.fiyat / m.resmi - 1) * 100) : null;
   const tarih = R.tarih.split("-").reverse().join(".");
 
@@ -310,6 +351,55 @@
     render();
   });
 
+
+  // Ortak taban + eklenenler
+  (function () {
+    const esp = M.filter(m => m.tip !== "Filtre"), fil = M.filter(m => m.tip === "Filtre");
+    const ucuz = xs => xs.length ? xs.reduce((a, b) => a.fiyat <= b.fiyat ? a : b) : null;
+    const bas = esp.map(m => m.ozet.basinc).filter(Boolean);
+    const ADIM = [
+      ["Süt köpürtme (buhar çubuğu ya da otomatik)", "Cappuccino, latte gibi sütlü kahve yapılır", m => m.icecek.sut !== "Yok"],
+      ["Çekirdek öğütücü", "Kahve çekirdekten, her fincan için taze öğütülür", m => m.ozet.ogutucu],
+      ["Otomatik süt (tek tuş)", "Sütü makine köpürtür ve döker; elle uğraş yok", m => m.icecek.sut === "Otomatik"],
+      ["Soğuk kahve (buzlu)", "Buz üstüne kahve tarifleri menüde hazır", m => m.icecek.sogukKahve !== "Yok"],
+      ["19 bar pompa", "15 bar yerine 19 bar pompa", m => m.ozet.basinc >= 19],
+      ["Cold Brew", "Soğuk suyla demleme: daha yumuşak, az asidik", m => m.icecek.sogukKahve === "Cold Brew"],
+      ["Soğuk süt köpüğü", "Iced cappuccino / latte için soğuk köpük", m => m.icecek.sogukSut],
+      ["Uygulama / Wi-Fi", "Telefondan tarif seçme ve ayar", m => m.ozet.uygulama],
+    ];
+    const satir = (no, a, b, n, u, cls = "") => `<div class="row ${cls}"><span class="no">${no}</span><div><b>${a}</b><small>${b}</small></div><div class="num">${n}</div><div>${u}</div></div>`;
+    const ucuzT = m => m ? `${esc(kisa(m))}<small>${tl(m.fiyat)}'den başlıyor</small>` : "—";
+    document.getElementById("ortak").innerHTML =
+      `<div class="row h"><span>No</span><span>Özellik</span><span>Makine</span><span>En ucuz sahibi</span></div>` +
+      satir("0", "Hepsi: sıcak kahve", `${M.length} makinenin hepsinde ortak olan tek şey bu. ${fil.length} filtre makinesi espresso yapmaz, yalnız filtre kahve demler.`, M.length, ucuzT(ucuz(M)), "base") +
+      satir("1", "Espresso (basınçlı demleme)", `Filtre dışındaki ${esp.length} makinenin hepsinde var; pompa ${Math.min(...bas)}–${Math.max(...bas)} bar. Resmi listesi olmayan 2 makine de espresso makinesi tipinde.`, esp.length, ucuzT(ucuz(esp)), "base") +
+      ADIM.map(([a, b, f], i) => { const xs = M.filter(f); return satir(i + 2, "+ " + a, b, xs.length, ucuzT(ucuz(xs))); }).join("");
+  })();
+
+  // İçecek rehberi: en çok çeşidi olan makinenin tüm içecekleri + diğerlerinde olup onda olmayanlar
+  const BIL = { e: ["Espresso", "#5b3a22"], k: ["Demleme kahve", "#9a6a45"], cb: ["Cold brew", "#3b2b20"], s: ["Sıcak su", "#9cc9e8"], ss: ["Soğuk su", "#6fa8d6"],
+    su: ["Süt", "#efdcb8"], kp: ["Süt köpüğü", "#fffaf0"], b: ["Buz", "#c9eef8"], d: ["Diğer", "#bbb"] };
+  const KESIR = [[1, 1], [5, 6], [3, 4], [7, 10], [2, 3], [3, 5], [1, 2], [2, 5], [1, 3], [3, 10], [1, 4], [1, 5], [1, 6], [1, 10]];
+  const kesir = p => { const [a, b] = KESIR.reduce((x, y) => Math.abs(y[0] / y[1] - p / 100) < Math.abs(x[0] / x[1] - p / 100) ? y : x); return a === b ? "tamamı" : a + "/" + b; };
+  const KAY = { genel: "genel tarif", delonghi: "De'Longhi", ad: "adından" };
+  (function () {
+    const RB = R.icecekRehber, top = M.find(m => m.id === RB.enCesit), var_ = new Set(top.icecek.normal);
+    document.getElementById("ic-alt").textContent = "en çok çeşidi olan " + kisa(top) + " (" + var_.size + " kahve) · bardağın kaçta kaçı";
+    const satir = r => `<tr><td class="ad">${esc(r.ad)}${r.ml ? `<span class="sub">${r.ml}</span>` : ""}</td>
+      <td>${r.oran ? `<div class="stack" title="${esc(Object.entries(r.oran).map(([k, v]) => kesir(v) + " " + BIL[k][0]).join(", "))}">${Object.entries(r.oran).map(([k, v]) => `<span style="width:${v}%;background:${BIL[k][1]}"></span>`).join("")}</div>
+        <div class="stack-l">${Object.entries(r.oran).map(([k, v]) => kesir(v) + " " + BIL[k][0].toLowerCase()).join(" · ")}</div>` : '<span class="dash">oran yok</span>'}</td>
+      <td class="note">${esc(r.ne)}</td><td class="r num">${r.makine}</td><td><span class="kay">${KAY[r.kaynak]}</span></td></tr>`;
+    const tablo = rs => `<div class="scroll"><table class="tbl ic-tbl"><thead><tr><th>İçecek</th><th>Bardakta</th><th>Ne?</th><th class="r">Makine</th><th>Kaynak</th></tr></thead><tbody>${RB.grup.map(([g, ad]) => {
+        const xs = rs.filter(r => r.grup === g); return xs.length ? `<tr class="grp"><td colspan="5">${ad} · ${xs.length}</td></tr>` + xs.map(satir).join("") : ""; }).join("")}</tbody></table></div>`;
+    const onda = RB.icecek.filter(r => var_.has(r.ad)), digerde = RB.icecek.filter(r => !var_.has(r.ad) && r.makine);
+    document.getElementById("rehber").innerHTML =
+      `<p class="bilgi"><b>Espresso nedir?</b> Doğru düşünmüşsün: öğütülmüş kahveden sıcak su geçirilir. Farkı, suyun basınçla (yaklaşık 9 bar) ve çok ince öğütülmüş kahveden 25–30 saniyede geçirilmesidir; sonuç ~30 ml yoğun kahve ve üstte krema. Filtre kahvede su basınçsız, kendi ağırlığıyla süzülür. Sütlü içeceklerin çoğu espresso + süt + köpüğün farklı oranlarıdır.</p>
+       <div class="lej">${Object.values(BIL).slice(0, 8).map(([a, c]) => `<span><i style="background:${c}"></i>${a}</span>`).join("")}</div>
+       <h4>${esc(kisa(top))}'nın yaptığı ${onda.length} kahve</h4>${tablo(onda)}
+       ${digerde.length ? `<h4>Onda olmayıp başka makinelerde olan ${digerde.length} kahve</h4>${tablo(digerde)}` : ""}
+       <p class="note">Oranlar yaygın kahve tariflerine göre bardağın kaba payıdır; De'Longhi makinelerinde miktarlar ayarlanabilir. De'Longhi'nin kendi ml tablosu (kullanım kılavuzu) erişilemediği için kullanılmadı. "De'Longhi" etiketli tarifler De'Longhi'ye özgü adlardır; "adından" etiketlilerin resmi tarifi bulunamadı, oran verilmedi. "Makine" sütunu: bu içeceği resmi menüsünde gösteren makine sayısı.</p>`;
+  })();
+
   // Filtreler
   document.getElementById("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); render(); });
   document.getElementById("max").addEventListener("change", e => { st.max = e.target.value ? +e.target.value : null; render(); });
@@ -335,7 +425,6 @@
 
   const litreJs = s => { if (!s) return null; const n = parseFloat(String(s).replace(",", ".")); return /ml/i.test(s) ? n / 1000 : n; };
   const fsay = (n, d = 1) => n.toLocaleString("tr-TR", { maximumFractionDigits: d });
-  const kisa = m => m.ad.replace(/^DeLonghi /, "");
   // Özellik farkları; her biri puanı etkilediği kritere bağlı (null = puana girmiyor)
   function ozFark(a, b) {
     const out = [], ia = a.icecek, ib = b.icecek;

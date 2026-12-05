@@ -16,7 +16,9 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 
 - Satıştaki **66 De'Longhi** modeli (05.12.2026; yalnız rengi farklı ilanlar tek satırda birleşik, diğer renk ve fiyatı model adının altında): tip, en düşük fiyat, kahve çeşidi (sıcak/soğuk), süt köpürtme (otomatik / buhar çubuğu / yok), soğuk kahve (Cold Brew / buzlu), soğuk süt köpüğü, öğütücü
 - Kahve, süt ve soğuk içecek bilgisi resmi sayfalardan: önce shop.delonghi.com.tr "İçecek Menüsü" (37 model), yoksa delonghi.com ürün verisi; ikisinde de yazmayan bilgi `—` (2 model)
-- 8 kriterle puanlama, fiyat puana girmez (kahve kalitesi, kolaylık, süt, bakım, güvence, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
+- 7 kriterle puanlama; fiyat ve satın alma güvencesi puana girmez (kahve kalitesi, kolaylık, süt, bakım, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
+- "Hepsinde ortak olan ve üstüne eklenenler": tüm makinelerin ortak tabanı (sıcak kahve → espresso) ve üstüne eklenen her özelliğin kaç makinede olduğu, en ucuz sahibi
+- "Kahve çeşitleri ne demek?": en çok çeşidi olan makinenin tüm içecekleri ve onda olmayıp başkalarında olanlar; her biri için ne olduğu ve bardaktaki kaba oranı (`veri/icecek-rehber.json`; oranlar genel tariftir, De'Longhi ml tablosu kullanılmadı)
 - "Sırala" kutusu: toplam puan (varsayılan: düşükten yükseğe), tek bir kriter, fiyat ya da kahve çeşidi
 - Her satırın altında fark şeridi: bir önceki satıra ve listenin ilk modeline göre puan ve fiyat farkı; puanı değiştiren her kriter nedeniyle birlikte tek listede (yeşil artı, turuncu eksi, gri puana girmeyen fark: öğütücü, basınç)
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
@@ -33,6 +35,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 | `veri/resmi-ozellik.json` | Resmi ürün sayfalarındaki teknik özellikler (36 kod; 6'sında tablo yok) |
 | `veri/elle.json` | Resmi sayfadan elle doğrulanan ek bilgiler |
 | `veri/resmi-menu.json` | shop.delonghi.com.tr içecek menüleri (`veri/topla_tr_menu.py`) |
+| `veri/icecek-rehber.json` | İçecek açıklamaları, bardak oranları, ad eşlemeleri ve kaynak türü |
 | `veri/global.json` | delonghi.com ürün verisi: tarifler, süt sistemi (`veri/topla_global.py`) |
 | `data.js` | Sayfanın okuduğu birleşik veri (üretilir) |
 
