@@ -148,6 +148,16 @@
   .fkl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 6px 10px; border-radius: 9px; background: var(--bg); border-left: 3px solid var(--line); margin-top: 4px; }
   .fkl { position: sticky; left: 0; max-width: calc(min(100vw, 1240px) - 74px); }
   .fkl.p { border-left-color: var(--accent); }
+  .fkl { display: block; }
+  .fkh { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+  .fkr { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); line-height: 1.45; }
+  .fkr .pv { font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+  .fkr.art .pv, .fkr.art > div > b { color: var(--good); }
+  .fkr.eks .pv, .fkr.eks > div > b { color: var(--bad); }
+  .fkr > div > div { color: var(--ink); }
+  .fkr.nt { color: var(--muted); }
+  .fkr .alt { font-size: 12px; color: var(--muted); }
+
   .fkl .lb { font-weight: 650; white-space: nowrap; }
   .fkl .lb small { font-weight: 400; color: var(--muted); }
   .fkl .ps { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -270,7 +280,7 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=8444b47092"></script>
+<script src="data.js?v=f80155cb3d"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
@@ -436,42 +446,41 @@
   const litreJs = s => { if (!s) return null; const n = parseFloat(String(s).replace(",", ".")); return /ml/i.test(s) ? n / 1000 : n; };
   const fsay = (n, d = 1) => n.toLocaleString("tr-TR", { maximumFractionDigits: d });
   // Özellik farkları; her biri puanı etkilediği kritere bağlı (null = puana girmiyor)
-  function ozFark(a, b) {
-    const out = [], ia = a.icecek, ib = b.icecek;
-    const add = (k, t) => out.push({ k, t });
-    if (a.tip !== b.tip) { add("kahve", a.tip + " → " + b.tip); add("kolaylik", a.tip + " → " + b.tip); }
-    if (ia.kahveSayisi != null && ib.kahveSayisi != null && ia.kahveSayisi !== ib.kahveSayisi) {
-      const d = ib.kahveSayisi - ia.kahveSayisi, sa = new Set([...ia.sicak, ...ia.soguk]);
-      const yeni = [...ib.sicak, ...ib.soguk].filter(x => !sa.has(x));
-      add("cesit", (d > 0 ? "+" : "") + d + " kahve" + (d > 0 && yeni.length && ia.kaynak === ib.kaynak ? " (" + yeni.slice(0, 3).join(", ") + (yeni.length > 3 ? "…" : "") + ")" : ""));
+  // İki makinenin özellik kanıtlarını (gerekce) karşılaştırır; her satır "bu makinede … · öncekinde …" diye yazılır
+  const kayT = y => y === "resmi" ? ' <span class="kay">resmi</span>' : y === "Epey" ? ' <span class="kay">Epey</span>' : "";
+  const degerT = x => typeof x.d === "boolean" ? (x.d ? "var" : "yok") : String(x.d);
+  function maddeFark(xa, xb, onc, krAd) {   // xa: önceki listesi, xb: bu makine listesi
+    const out = [], A = Object.fromEntries((xa || []).map(x => [x.k, x]));
+    for (const x of xb || []) {
+      const y = A[x.k]; if (!y || degerT(x) === degerT(y) || degerT(x) === "bilinmiyor" || degerT(y) === "bilinmiyor") continue;
+      if (typeof x.d === "boolean") out.push(x.d ? `bu makinede <b>var</b>: ${esc(x.ad)}${kayT(x.y)} (${onc} yok)` : `bu makinede <b>yok</b>: ${esc(y.ad)} (${onc} var${kayT(y.y)})`);
+      else out.push(`${x.ad === krAd ? "" : esc(x.ad) + ": "}bu makinede <b>${esc(degerT(x))}</b>${kayT(x.y)} · ${onc} ${esc(degerT(y))}`);
     }
-    if (ia.sogukKahve !== ib.sogukKahve) add("cesit", "soğuk kahve " + ia.sogukKahve.toLowerCase() + " → " + ib.sogukKahve.toLowerCase());
-    if (ia.sut !== ib.sut) add("sut", SUT_AD[ia.sut] + " → " + SUT_AD[ib.sut]);
-    if (ia.sogukSut !== ib.sogukSut) add("sut", ib.sogukSut ? "soğuk köpük var" : "soğuk köpük yok");
-    const sa = litreJs(a.ozet.su), sb = litreJs(b.ozet.su);
-    if (sa && sb && Math.abs(sa - sb) >= 0.2) add("kapasite", "su haznesi " + fsay(sa) + " → " + fsay(sb) + " L");
-    if (a.ozet.uygulama !== b.ozet.uygulama) add("akilli", b.ozet.uygulama ? "uygulama/Wi-Fi var" : "uygulama/Wi-Fi yok");
-    if (a.ozet.ogutucu !== b.ozet.ogutucu) add(null, b.ozet.ogutucu ? "Öğütücü var" : "Öğütücü yok");
-    if (a.ozet.basinc && b.ozet.basinc && a.ozet.basinc !== b.ozet.basinc) add(null, "Basınç " + a.ozet.basinc + " → " + b.ozet.basinc + " bar");
     return out;
   }
-  const KR_NEDEN = { kahve: "aroma ayarı", kolaylik: "ekran / tek tuş", bakim: "temizlik özellikleri", guven: "satıcı sayısı, resmi mağaza", kapasite: "çekirdek haznesi", akilli: "ekran", cesit: "soğuk/Cold Brew", sut: "süt sistemi" };
-  // Tek liste: puanı değiştiren her kriter (yeşil artı, turuncu eksi) + nedeni; puana girmeyen farklar gri
-  function farkSatir(a, b, etiket, cls) {
-    const dp = Math.round(tot(b)) - Math.round(tot(a));
-    const ws = K.reduce((s, k) => s + W[k.key], 0) || 1, oz = ozFark(a, b);
-    const kr = K.map(k => ({ k: k.key, ad: k.ad, v: W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws })).filter(x => Math.abs(x.v) >= 0.5)
-      .sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
-    const ks = new Set(kr.map(x => x.k));
-    const items = kr.map(x => {
-      const n = oz.filter(o => o.k === x.k).map(o => o.t);
-      return `<span class="${x.v > 0 ? "fp" : "fm"}"><b>${x.v > 0 ? "+" : "−"}${fsay(Math.abs(x.v))} ${esc(x.ad)}</b> · ${esc(n.length ? n.join(", ") : KR_NEDEN[x.k] || "")}</span>`;
-    });
-    const gri = oz.filter(o => !o.k || (!ks.has(o.k) && !(o.k === "kahve" || o.k === "kolaylik"))).map(o => `<span class="fn">${esc(o.t)} · ${o.k ? "puana etkisi çok küçük" : "puana girmiyor"}</span>`);
-    return `<div class="fkl ${cls}"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
-      <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span>
-      <span class="sep">|</span>
-      ${items.length || gri.length ? items.join("") + gri.join("") : '<span class="grp-l">fark yok</span>'}</div>`;
+  function icecekEk(a, b) {
+    const ia = a.icecek, ib = b.icecek; if (ia.kaynak !== ib.kaynak) return "";
+    const sa = new Set(ia.normal), yeni = ib.normal.filter(x => !sa.has(x)), sb = new Set(ib.normal), eksik = ia.normal.filter(x => !sb.has(x));
+    const kes = xs => xs.slice(0, 6).join(", ") + (xs.length > 6 ? " …" : "");
+    return (yeni.length ? `<div class="alt">yalnız bunda: ${esc(kes(yeni))}</div>` : "") + (eksik.length ? `<div class="alt">bunda olmayan: ${esc(kes(eksik))}</div>` : "");
+  }
+  function farkSatir(a, b, etiket, cls, onc) {
+    const dp = Math.round(tot(b)) - Math.round(tot(a)), ws = K.reduce((s, k) => s + W[k.key], 0) || 1;
+    const satirlar = [], gri = [];
+    for (const k of K) {
+      const v = W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws;
+      const md = maddeFark(a.gerekce[k.key], b.gerekce[k.key], onc, k.ad);
+      if (!md.length && Math.abs(v) < 0.5) continue;
+      const ek = k.key === "cesit" ? icecekEk(a, b) : "";
+      if (Math.abs(v) >= 0.5) satirlar.push([Math.abs(v), `<div class="fkr ${v > 0 ? "art" : "eks"}"><span class="pv">${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span><div><b>${esc(k.ad)}</b><div>${md.join("<br>") || "—"}</div>${ek}</div></div>`]);
+      else gri.push(...md.map(t => `<b>${esc(k.ad)}</b>: ${t} <span class="note">· puana etkisi çok küçük</span>`));
+    }
+    gri.push(...maddeFark(a.digerOz, b.digerOz, onc).map(t => t + ' <span class="note">· puana girmiyor</span>'));
+    satirlar.sort((x, y) => y[0] - x[0]);
+    return `<div class="fkl ${cls}"><div class="fkh"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
+      <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span></div>
+      ${satirlar.map(x => x[1]).join("")}${gri.length ? `<div class="fkr nt"><span class="pv">·</span><div>${gri.join("<br>")}</div></div>` : ""}
+      ${!satirlar.length && !gri.length ? '<div class="grp-l">özellik farkı yok</div>' : ""}</div>`;
   }
 
   const list = document.getElementById("list");
@@ -495,8 +504,8 @@
       xs.map((m, n) => {
         const i = m.icecek, ncol = cols.length;
         const fk = n === 0
-          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l" style="white-space:normal;line-height:1.9">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span></span></div></td></tr>`
-          : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "") : ""}</td></tr>`;
+          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l" style="white-space:normal;line-height:1.9">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span> · <span class="kay">resmi</span> = De'Longhi resmi sayfası, <span class="kay">Epey</span> = resmi sayfada yazmıyor, Epey'den</span></div></td></tr>`
+          : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p", "öncekinde")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "", "ilk modelde") : ""}</td></tr>`;
         const vr = m.varyant ? `<span class="sub">${esc(varOzet(m.varyant))}</span>` : "";
         return `<tr data-id="${m.id}" class="has-fk">
           <td class="r dash">${sira.get(m.id)}</td>
@@ -571,6 +580,9 @@
         <h4>Puan kartı · ${rozet(tot(m))} <small class="note">${sira.get(m.id)}. sıra / ${M.length}</small></h4>
         <div class="bars">${K.slice().sort((a, b) => W[b.key] - W[a.key]).map(k =>
           `<div class="brow"><div>${esc(k.ad)} <span class="bw">önem ${W[k.key]}</span></div><div class="bt"><div class="bf" style="width:${m.puan[k.key]}%;background:${renk(m.puan[k.key])}"></div></div><div class="r num">${m.puan[k.key]}</div></div>`).join("")}</div>
+        <h4>Puanın dayanağı <small class="note">· her özellik ve kaynağı</small></h4>
+        <div class="scroll"><table class="tbl"><thead><tr><th>Kriter</th><th>Özellik</th><th>Bu makinede</th><th class="r">Puan</th><th>Kaynak</th></tr></thead><tbody>${K.slice().sort((a, b) => W[b.key] - W[a.key]).map(k =>
+          m.gerekce[k.key].map((x, j) => `<tr><td>${j ? "" : `<b>${esc(k.ad)}</b> <span class="note">${m.puan[k.key]}</span>`}</td><td>${esc(x.ad)}</td><td>${typeof x.d === "boolean" ? (x.d ? '<span class="yes">var</span>' : '<span class="no">yok</span>') : esc(x.d)}</td><td class="r num">${x.p}</td><td>${x.y === "resmi" ? '<span class="kay">resmi</span>' : x.y === "Epey" ? '<span class="kay">Epey</span>' : x.y === "tip" ? '<span class="note">tip</span>' : '<span class="note">iki kaynakta da yok</span>'}</td></tr>`).join("")).join("")}</tbody></table></div>
         <h4>Fiyatı belirleyenler</h4>
         <ul class="why-list">${m.etiket.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         <h4>En ucuz teklifler</h4>

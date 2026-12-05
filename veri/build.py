@@ -354,30 +354,130 @@ TIP_KOLAY = {"Kapsül": 95, "Tam otomatik": 90, "Filtre": 80, "Kombi": 55, "Manu
 lmin, lmax = math.log(5000), math.log(260000)
 
 
-def puanla(m):
+glob_tum = json.loads((VERI / "global-tum.json").read_text(encoding="utf-8"))
+SUT_METIN = {"Otomatik": "otomatik: sütü makine köpürtür ve döker, tek tuş",
+             "Buhar çubuğu": "buhar çubuğu: sütü sen köpürtürsün (elle)",
+             "Ayrı köpürtücü": "ayrı köpürtücü cihazla",
+             "Yok": "süt köpürtemez"}
+
+
+def kaynaklar(m):
+    """Resmi yapılandırılmış alanlar (delonghi.com), resmi metin (TR + EN), resmi TR teknik tablo, Epey."""
+    G = glob_tum.get(m["id"]) or {}
+    g = glob.get(m["id"]) or {}
+    menu = tr_menu.get(m["resmiKod"] or "") or {}
+    ro = resmi_oz.get(m["resmiKod"] or "") or {}
+    tr_spec = {}
+    for satir in menu.get("spec") or []:
+        if ":" in satir:
+            k, v = satir.split(":", 1)
+            tr_spec[k.strip()] = v.strip()
+    for k, v in ro.get("r") or []:
+        tr_spec.setdefault(k, v)
+    tr = re.sub(r"<[^>]+>|role=\"tabpanel\">", " ", menu.get("aciklama") or "")
+    en = " ".join(str(g.get(x) or "") for x in ["c_summary", "c_seoLongDescription", "c_PLPkeyFeature1", "c_PLPkeyFeature2", "c_PLPkeyFeature3", "c_productSubtitle"])
+    en = re.sub(r"<[^>]+>", " ", en)
     duz = {k: v for rows in m["ozellik"].values() for k, v in rows}
-    diger = duz.get("Diğer Özellikler", "")
-    o = m["ozet"]
-    p = {}
-    p["kahve"] = min(100, TIP_KAHVE[m["tip"]] + (5 if re.search(r"Aroma|Kahve Sertlik", diger) and m["tip"] != "Filtre" else 0))
-    p["kolaylik"] = min(100, TIP_KOLAY[m["tip"]]
-                        + (5 if re.search(r"Dokunmatik|LCD|LED Ekran|Dijital Kontrol", diger) else 0)
-                        + (5 if re.search(r"Tek Tuşla|Kişiselleştirme", diger) else 0))
-    ic = m["icecek"]
-    p["sut"] = {"Otomatik": 100 if ic["sogukSut"] else 90, "Buhar çubuğu": 55, "Ayrı köpürtücü": 40, "Yok": 0}[ic["sut"]]
-    p["cesit"] = round(min(ic["kahveSayisi"] or 0, 20) / 20 * 80 + (10 if ic["soguk"] else 0) + (10 if ic["sogukKahve"] == "Cold Brew" else 0))
-    b = 0
-    for desen, puan in [(r"Otomatik Temizleme", 25), (r"Çıkarılabilir Demleme", 20), (r"Kireç", 15),
-                        (r"Otomatik Durulama", 10), (r"Çıkarılabilir Damlama", 10), (r"Bulaşık Makinesi", 5)]:
-        b += puan if re.search(desen, diger) else 0
-    b += 15 if duz.get("Su Filtre Sistemi") == "Var" or "Su Filtresi" in diger else 0
-    p["bakim"] = min(100, b)
-    su = litre(o["su"]) or 0
-    cek = sayi(duz.get("Çekirdek Haznesi")) or 0
-    su_p = 0 if su <= 0 else max(0, min(100, 30 + (su - 1) * 70))
-    p["kapasite"] = round(0.7 * su_p + 0.3 * min(100, cek / 500 * 100))
-    p["akilli"] = 100 if o["uygulama"] else 50 if re.search(r"LCD|Dokunmatik|LED Ekran|Dijital Kontrol", diger) else 0
-    return {k: round(v) if not k.startswith("_") else v for k, v in p.items()}
+    return G, tr_spec, tr, en, duz, duz.get("Diğer Özellikler", "")
+
+
+def var_mi(G, alanlar, tr, tr_desen, en, en_desen, epey_var):
+    """Resmi yapılandırılmış alan (True/False kesin) > resmi metin > Epey. Döner: (var, kaynak)."""
+    for a in alanlar:
+        v = G.get(a)
+        if isinstance(v, bool) or str(v).lower() in ("true", "false"):
+            return str(v).lower() == "true", "resmi"
+    if tr_desen and re.search(tr_desen, tr, re.I):
+        return True, "resmi"
+    if en_desen and re.search(en_desen, en, re.I):
+        return True, "resmi"
+    if epey_var:
+        return True, "Epey"
+    return False, ""
+
+
+def sayi_al(*adaylar):
+    for deger, kaynak, ust in adaylar:
+        v = sayi(deger) if isinstance(deger, str) else deger
+        if isinstance(v, (int, float)) and 0 < v <= ust:
+            return float(v), kaynak
+    return None, ""
+
+
+def puanla(m):
+    G, tr_spec, tr, en, duz, diger = kaynaklar(m)
+    o, ic, tip = m["ozet"], m["icecek"], m["tip"]
+    ger = {k: [] for k, *_ in KRITERLER}
+    ekle = lambda kr, k, ad, d, p, y: ger[kr].append({"k": k, "ad": ad, "d": d, "p": p, "y": y})
+
+    # Ortak sayısal değerler (resmi önce)
+    su, su_y = sayi_al((G.get("c_waterTankCapacityl"), "resmi", 5), (G.get("c_waterContainerCapacityL"), "resmi", 5),
+                       (tr_spec.get("Su Haznesi Kapasitesi (L)"), "resmi", 5), (litre(o["su"]), "Epey", 5))
+    cek, cek_y = sayi_al((G.get("c_beanHopperCapacityG"), "resmi", 2000), (tr_spec.get("Çekirdek Kapasitesi (g)"), "resmi", 2000),
+                         (duz.get("Çekirdek Haznesi"), "Epey", 2000))
+    bas, bas_y = sayi_al((G.get("c_pumpPressureBar"), "resmi", 30), (tr_spec.get("Pompa Basıncı (bar)"), "resmi", 30), (o["basinc"], "Epey", 30))
+    ekran_r = G.get("c_display") or tr_spec.get("Ekran") or ""
+    EKRAN = r"(?i)ekran|display|tft|lcd|led|touch|dokunmatik"
+    if ekran_r:
+        ekran, ekran_y = bool(re.search(EKRAN, ekran_r)), "resmi"
+    else:
+        ekran, ekran_y = (True, "Epey") if re.search(r"Dokunmatik|LCD|LED Ekran|Dijital Kontrol", diger) else (False, "")
+    if G.get("c_controls") and "Touch" in G["c_controls"] and not ekran_r:
+        ekran, ekran_y, ekran_r = True, "resmi", "dokunmatik panel"
+    app, app_y = var_mi(G, ["c_mobileApp"], tr, r"mobil uygulama|akıllı telefon|wi-?fi|bluetooth|coffee link", en, r"\bapp\b|wi-?fi|bluetooth|coffee link", o["uygulama"])
+    o["su"] = f"{su:g} litre" if su else o["su"]
+    o["basinc"] = int(bas) if bas else o["basinc"]
+    o["uygulama"] = app
+    o["kaynak"] = {"su": su_y, "basinc": bas_y, "uygulama": app_y}
+
+    # Kahve kalitesi
+    ekle("kahve", "tip", "Makine tipi", tip, TIP_KAHVE[tip], "tip")
+    aroma, aroma_y = var_mi(G, ["c_aromaFunction"], tr, r"aroma (ayar|yoğunluğ|seviye|şiddet)|sertlik", en, r"aroma|coffee strength|intensity", re.search(r"Aroma|Kahve Sertlik", diger))
+    if tip != "Filtre":
+        ekle("kahve", "aroma", "Aroma/sertlik ayarı", aroma, 5 if aroma else 0, aroma_y)
+    # Kullanım kolaylığı
+    ekle("kolaylik", "tip", "Makine tipi", tip, TIP_KOLAY[tip], "tip")
+    ekle("kolaylik", "ekran", "Ekran / dokunmatik panel" + (f" ({ekran_r})" if ekran_r else ""), ekran, 5 if ekran else 0, ekran_y)
+    m["ekranAd"] = ekran_r
+    kis, kis_y = var_mi(G, [], tr, r"tek dokunuş|tek tuş|kişiselleştir|kullanıcı profil", en, r"one[- ]touch|personali[sz]|user profile",
+                        re.search(r"Tek Tuşla|Kişiselleştirme", diger) or (G.get("c_numberOfUserProfiles") or 0))
+    if G.get("c_numberOfUserProfiles"):
+        kis, kis_y = True, "resmi"
+    ekle("kolaylik", "kisisel", "Tek tuşla hazırlama / kişiselleştirme", kis, 5 if kis else 0, kis_y)
+    # Süt köpürtme
+    sp = {"Otomatik": 100 if ic["sogukSut"] else 90, "Buhar çubuğu": 55, "Ayrı köpürtücü": 40, "Yok": 0}[ic["sut"]]
+    ekle("sut", "sut", "Süt köpürtme" + (f" ({ic['sutAd']})" if ic["sutAd"] else ""), SUT_METIN[ic["sut"]], sp, "resmi")
+    ekle("sut", "sogukSut", "Soğuk süt köpüğü", ic["sogukSut"], 0, "resmi")
+    # Kahve çeşidi
+    n = ic["kahveSayisi"] or 0
+    ekle("cesit", "sayi", "Kahve çeşidi", f"{n} kahve" if ic["kahveSayisi"] is not None else "liste yok", round(min(n, 20) / 20 * 80), "resmi")
+    ekle("cesit", "soguk", "Soğuk kahve", bool(ic["soguk"]), 10 if ic["soguk"] else 0, "resmi")
+    ekle("cesit", "coldbrew", "Cold Brew", ic["sogukKahve"] == "Cold Brew", 10 if ic["sogukKahve"] == "Cold Brew" else 0, "resmi")
+    # Bakım kolaylığı
+    for k, ad, puan, alan, trd, end, epd in [
+        ("otoTemiz", "Otomatik temizleme", 25, ["c_selfClean", "c_cleaningProgram"], r"otomatik temizle|kendi kendini temizle", r"self[- ]clean|automatic clean", r"Otomatik Temizleme"),
+        ("demleme", "Çıkarılabilir demleme ünitesi", 20, [], r"demleme ünitesi|demleme grubu", r"brew(ing)? unit|removable brew", r"Çıkarılabilir Demleme"),
+        ("kirec", "Kireç uyarısı", 15, ["c_cleaningAndDescalingAlarm"], r"kireç", r"descal", r"Kireç"),
+        ("filtre", "Su filtresi takılabilir", 15, ["c_possibilityToUseWaterFilter", "c_waterFilter"], r"su filtre", r"water filter", None),
+        ("durulama", "Otomatik durulama", 10, [], r"durula", r"\brins", r"Otomatik Durulama"),
+        ("tepsi", "Çıkarılabilir damlama tepsisi", 10, ["c_removableDripTray"], r"damlama tepsi", r"drip tray", r"Çıkarılabilir Damlama"),
+        ("bulasik", "Bulaşık makinesinde yıkanabilir parça", 5, [], r"bulaşık makine", r"dishwasher", r"Bulaşık Makinesi"),
+    ]:
+        ep = re.search(epd, diger) if epd else (duz.get("Su Filtre Sistemi") == "Var" or "Su Filtresi" in diger)
+        v, y = var_mi(G, alan, tr, trd, en, end, ep)
+        ekle("bakim", k, ad, v, puan if v else 0, y)
+    # Kapasite
+    su_p = 0 if not su else max(0, min(100, 30 + (su - 1) * 70))
+    ekle("kapasite", "su", "Su haznesi", (f"{su:g} L".replace(".", ",")) if su else "bilinmiyor", round(0.7 * su_p), su_y)
+    ekle("kapasite", "cek", "Çekirdek haznesi", f"{cek:g} g".replace(".", ",") if cek else ("yok" if not o["ogutucu"] else "bilinmiyor"), round(0.3 * min(100, (cek or 0) / 500 * 100)), cek_y)
+    # Akıllı özellikler
+    ekle("akilli", "app", "Uygulama / Wi-Fi", app, 100 if app else 0, app_y)
+    if not app:
+        ekle("akilli", "ekran", "Ekran / dokunmatik panel", ekran, 50 if ekran else 0, ekran_y)
+    m["gerekce"] = ger
+    m["digerOz"] = [{"k": "ogutucu", "ad": "Öğütücü", "d": bool(o["ogutucu"]), "y": "Epey"},
+                    {"k": "basinc", "ad": "Pompa basıncı", "d": f"{o['basinc']} bar" if o["basinc"] else "bilinmiyor", "y": bas_y}]
+    return {kr: min(100, sum(x["p"] for x in xs)) for kr, xs in ger.items()}
 
 
 # ---------------------------------------------------------------- Renk varyantları
