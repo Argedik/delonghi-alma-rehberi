@@ -156,6 +156,15 @@
   .fkr.eks .pv, .fkr.eks > div > b { color: var(--bad); }
   .fkr > div > div { color: var(--ink); }
   .fkr.nt { color: var(--muted); }
+  .fkt { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  .fkt th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+  .fkt th small { display: block; font-weight: 400; text-transform: none; }
+  .fkt td { padding: 4px 6px; border-bottom: 1px dashed var(--line); vertical-align: top; background: transparent !important; }
+  .fkt th:nth-child(2), .fkt th:nth-child(3), .fkt td:nth-child(2), .fkt td:nth-child(3) { width: 30%; }
+  .fkt .fk-kr td { padding-top: 9px; font-weight: 650; border-bottom: 0; }
+  .fkt .fk-kr.art td { color: var(--good); } .fkt .fk-kr.eks td { color: var(--bad); } .fkt .fk-kr.nt td { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .fkt .pv { display: inline-block; min-width: 40px; font-variant-numeric: tabular-nums; }
+  .fkt .fk-ic td { font-size: 12px; color: var(--muted); }
   .fkr .ref { color: var(--muted); }
   #list tbody tr.pinr td { background: var(--accent-soft); }
   #list tbody tr.pinr:hover td { background: var(--accent-soft); }
@@ -457,38 +466,48 @@
   // İki makinenin özellik kanıtlarını (gerekce) karşılaştırır; her satır "bu makinede … · öncekinde …" diye yazılır
   const kayT = y => y === "resmi" ? ' <span class="kay">resmi</span>' : y === "Epey" ? ' <span class="kay">Epey</span>' : "";
   const degerT = x => typeof x.d === "boolean" ? (x.d ? "var" : x.y === "resmi" ? "yok" : "yazmıyor") : String(x.d);
-  function maddeFark(xa, xb, ref, krAd) {   // xa: önceki listesi, xb: bu makine listesi
+  // Bir kriterdeki farklı özellikler: [özellik adı, bu makinedeki değer, karşılaştırılandaki değer]
+  function maddeFark(xa, xb, krAd) {
     const out = [], A = Object.fromEntries((xa || []).map(x => [x.k, x]));
     for (const x of xb || []) {
       const y = A[x.k]; if (!y || degerT(x) === degerT(y) || degerT(x) === "bilinmiyor" || degerT(y) === "bilinmiyor") continue;
-      const on = x.ad === krAd ? "" : esc(typeof x.d === "boolean" && !x.d ? y.ad : x.ad) + ": ";
-      out.push(`${on}bu makinede <b>${esc(degerT(x))}</b>${kayT(x.d === false ? "" : x.y)} <span class="ref">· ${esc(ref)}: ${esc(degerT(y))}${y.d === false ? "" : kayT(y.y)}</span>`);
+      out.push([x.ad === krAd ? krAd : (typeof x.d === "boolean" && !x.d ? y.ad : x.ad).replace(/^Süt köpürtme \(.*\)$/, "Süt köpürtme"), x, y]);
     }
     return out;
   }
+  const hucre = x => {
+    const t = degerT(x), y = x.d === false ? "" : kayT(x.y);
+    if (t === "var") return `<span class="yes">✓ var</span>${y}`;
+    if (t === "yok") return `<span class="no">✗ yok</span>${y}`;
+    if (t === "yazmıyor") return `<span class="no">– yazmıyor</span>`;
+    return `<b>${esc(t)}</b>${y}`;
+  };
   function icecekEk(a, b) {
     const ia = a.icecek, ib = b.icecek; if (ia.kaynak !== ib.kaynak) return "";
     const sa = new Set(ia.normal), yeni = ib.normal.filter(x => !sa.has(x)), sb = new Set(ib.normal), eksik = ia.normal.filter(x => !sb.has(x));
     const kes = xs => xs.slice(0, 6).join(", ") + (xs.length > 6 ? " …" : "");
-    return (yeni.length ? `<div class="alt">yalnız bunda: ${esc(kes(yeni))}</div>` : "") + (eksik.length ? `<div class="alt">bunda olmayan: ${esc(kes(eksik))}</div>` : "");
+    return yeni.length || eksik.length ? `<tr class="fk-ic"><td>Yalnız birinde olan kahveler</td><td>${yeni.length ? esc(kes(yeni)) : '<span class="no">–</span>'}</td><td>${eksik.length ? esc(kes(eksik)) : '<span class="no">–</span>'}</td></tr>` : "";
   }
   function farkSatir(a, b, etiket, cls, ref) {
     const dp = Math.round(tot(b)) - Math.round(tot(a)), ws = K.reduce((s, k) => s + W[k.key], 0) || 1;
-    const satirlar = [], gri = [];
+    const bloklar = [], gri = [];
+    const satir = ([oz, x, y]) => `<tr><td>${esc(oz)}</td><td>${hucre(x)}</td><td>${hucre(y)}</td></tr>`;
     for (const k of K) {
-      const v = W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws;
-      const md = maddeFark(a.gerekce[k.key], b.gerekce[k.key], ref, k.ad);
+      const v = W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws, md = maddeFark(a.gerekce[k.key], b.gerekce[k.key], k.ad);
       if (!md.length && Math.abs(v) < 0.5) continue;
-      const ek = k.key === "cesit" ? icecekEk(a, b) : "";
-      if (Math.abs(v) >= 0.5) satirlar.push([Math.abs(v), `<div class="fkr ${v > 0 ? "art" : "eks"}"><span class="pv">${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span><div><b>${esc(k.ad)}</b><div>${md.join("<br>") || "—"}</div>${ek}</div></div>`]);
-      else gri.push(...md.map(t => `<b>${esc(k.ad)}</b>: ${t} <span class="note">· puana etkisi çok küçük</span>`));
+      if (Math.abs(v) >= 0.5) bloklar.push([Math.abs(v), `<tr class="fk-kr ${v > 0 ? "art" : "eks"}"><td colspan="3"><span class="pv">${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span> ${esc(k.ad)}</td></tr>` + md.map(satir).join("") + (k.key === "cesit" ? icecekEk(a, b) : "")]);
+      else gri.push(...md);
     }
-    gri.push(...maddeFark(a.digerOz, b.digerOz, ref).map(t => t + ' <span class="note">· puana girmiyor</span>'));
-    satirlar.sort((x, y) => y[0] - x[0]);
+    const girmeyen = maddeFark(a.digerOz, b.digerOz);
+    bloklar.sort((x, y) => y[0] - x[0]);
+    const bos = !bloklar.length && !gri.length && !girmeyen.length;
     return `<div class="fkl ${cls}"><div class="fkh"><span class="lb">${etiket}</span>
       <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span></div>
-      ${satirlar.map(x => x[1]).join("")}${gri.length ? `<div class="fkr nt"><span class="pv">·</span><div>${gri.join("<br>")}</div></div>` : ""}
-      ${!satirlar.length && !gri.length ? '<div class="grp-l">özellik farkı yok</div>' : ""}</div>`;
+      ${bos ? '<div class="grp-l">özellik farkı yok</div>' : `<table class="fkt"><thead><tr><th>Özellik</th><th>Bu makine<small>${esc(kisa(b))}</small></th><th>${esc(ref)}</th></tr></thead><tbody>
+        ${bloklar.map(x => x[1]).join("")}
+        ${gri.length ? `<tr class="fk-kr nt"><td colspan="3">Puana etkisi çok küçük</td></tr>` + gri.map(satir).join("") : ""}
+        ${girmeyen.length ? `<tr class="fk-kr nt"><td colspan="3">Puana girmeyen</td></tr>` + girmeyen.map(satir).join("") : ""}
+      </tbody></table>`}</div>`;
   }
 
   const list = document.getElementById("list");
