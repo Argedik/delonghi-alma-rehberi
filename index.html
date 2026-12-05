@@ -174,6 +174,13 @@
   details > summary::-webkit-details-marker { display: none; }
   details > summary h2::after { content: " ▾"; color: var(--muted); font-size: 13px; }
   details:not([open]) > summary h2::after { content: " ▸"; }
+  .aks { display: grid; gap: 8px; margin: 8px 0 12px; }
+  .ak { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .ak > summary { padding: 11px 14px; display: flex; gap: 10px; align-items: baseline; }
+  .ak > summary::before { content: "▸"; color: var(--muted); width: 12px; }
+  .ak[open] > summary::before { content: "▾"; }
+  .ak[open] > summary { border-bottom: 1px solid var(--line); }
+  .ak .scroll { margin: 0; padding: 0 12px 6px; }
   .bilgi { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 0 0 12px; }
   @media (max-width: 860px) { .ozk .row { grid-template-columns: 26px 1fr 64px; } .ozk .row > :nth-child(4) { grid-column: 2 / -1; } .ozk .row.h > :nth-child(4) { display: none; } }
   @media (max-width: 860px) {
@@ -384,19 +391,20 @@
   const KAY = { genel: "genel tarif", delonghi: "De'Longhi", ad: "adından" };
   (function () {
     const RB = R.icecekRehber, top = M.find(m => m.id === RB.enCesit), var_ = new Set(top.icecek.normal);
-    document.getElementById("ic-alt").textContent = "en çok çeşidi olan " + kisa(top) + " (" + var_.size + " kahve) · bardağın kaçta kaçı";
-    const satir = r => `<tr><td class="ad">${esc(r.ad)}${r.ml ? `<span class="sub">${r.ml}</span>` : ""}</td>
+    const tum = RB.icecek.filter(r => r.makine);
+    document.getElementById("ic-alt").textContent = "listedeki makinelerin yaptığı " + tum.length + " kahvenin hepsi · başlığa tıkla, açılsın";
+    const satir = r => `<tr><td class="ad">${esc(r.ad)}${r.ml ? `<span class="sub">${r.ml}</span>` : ""}${var_.has(r.ad) ? "" : `<span class="sub" style="color:var(--warn)">${esc(kisa(top))}'da yok</span>`}</td>
       <td>${r.oran ? `<div class="stack" title="${esc(Object.entries(r.oran).map(([k, v]) => kesir(v) + " " + BIL[k][0]).join(", "))}">${Object.entries(r.oran).map(([k, v]) => `<span style="width:${v}%;background:${BIL[k][1]}"></span>`).join("")}</div>
         <div class="stack-l">${Object.entries(r.oran).map(([k, v]) => kesir(v) + " " + BIL[k][0].toLowerCase()).join(" · ")}</div>` : '<span class="dash">oran yok</span>'}</td>
       <td class="note">${esc(r.ne)}</td><td class="r num">${r.makine}</td><td><span class="kay">${KAY[r.kaynak]}</span></td></tr>`;
-    const tablo = rs => `<div class="scroll"><table class="tbl ic-tbl"><thead><tr><th>İçecek</th><th>Bardakta</th><th>Ne?</th><th class="r">Makine</th><th>Kaynak</th></tr></thead><tbody>${RB.grup.map(([g, ad]) => {
-        const xs = rs.filter(r => r.grup === g); return xs.length ? `<tr class="grp"><td colspan="5">${ad} · ${xs.length}</td></tr>` + xs.map(satir).join("") : ""; }).join("")}</tbody></table></div>`;
-    const onda = RB.icecek.filter(r => var_.has(r.ad)), digerde = RB.icecek.filter(r => !var_.has(r.ad) && r.makine);
+    const tablo = rs => `<div class="scroll"><table class="tbl ic-tbl"><thead><tr><th>İçecek</th><th>Bardakta</th><th>Ne?</th><th class="r">Makine</th><th>Kaynak</th></tr></thead><tbody>${rs.map(satir).join("")}</tbody></table></div>`;
+    const akordiyon = RB.grup.map(([g, ad]) => { const xs = tum.filter(r => r.grup === g);
+      return xs.length ? `<details class="ak"><summary><b>${ad}</b> <span class="note">${xs.length} çeşit</span></summary>${tablo(xs)}</details>` : ""; }).join("");
     document.getElementById("rehber").innerHTML =
       `<p class="bilgi"><b>Espresso nedir?</b> Doğru düşünmüşsün: öğütülmüş kahveden sıcak su geçirilir. Farkı, suyun basınçla (yaklaşık 9 bar) ve çok ince öğütülmüş kahveden 25–30 saniyede geçirilmesidir; sonuç ~30 ml yoğun kahve ve üstte krema. Filtre kahvede su basınçsız, kendi ağırlığıyla süzülür. Sütlü içeceklerin çoğu espresso + süt + köpüğün farklı oranlarıdır.</p>
        <div class="lej">${Object.values(BIL).slice(0, 8).map(([a, c]) => `<span><i style="background:${c}"></i>${a}</span>`).join("")}</div>
-       <h4>${esc(kisa(top))}'nın yaptığı ${onda.length} kahve</h4>${tablo(onda)}
-       ${digerde.length ? `<h4>Onda olmayıp başka makinelerde olan ${digerde.length} kahve</h4>${tablo(digerde)}` : ""}
+       <p class="note">En çok çeşidi olan makine ${esc(kisa(top))} (${var_.size} kahve); onun yapamadığı ${tum.length - var_.size} kahve başka makinelerde var ve listede "${esc(kisa(top))}'da yok" diye işaretli.</p>
+       <div class="aks">${akordiyon}</div>
        <p class="note">Oranlar yaygın kahve tariflerine göre bardağın kaba payıdır; De'Longhi makinelerinde miktarlar ayarlanabilir. De'Longhi'nin kendi ml tablosu (kullanım kılavuzu) erişilemediği için kullanılmadı. "De'Longhi" etiketli tarifler De'Longhi'ye özgü adlardır; "adından" etiketlilerin resmi tarifi bulunamadı, oran verilmedi. "Makine" sütunu: bu içeceği resmi menüsünde gösteren makine sayısı.</p>`;
   })();
 

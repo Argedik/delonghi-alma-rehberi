@@ -18,7 +18,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 - Kahve, süt ve soğuk içecek bilgisi resmi sayfalardan: önce shop.delonghi.com.tr "İçecek Menüsü" (37 model), yoksa delonghi.com ürün verisi; ikisinde de yazmayan bilgi `—` (2 model)
 - 7 kriterle puanlama; fiyat ve satın alma güvencesi puana girmez (kahve kalitesi, kolaylık, süt, bakım, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
 - "Hepsinde ortak olan ve üstüne eklenenler": tüm makinelerin ortak tabanı (sıcak kahve → espresso) ve üstüne eklenen her özelliğin kaç makinede olduğu, en ucuz sahibi
-- "Kahve çeşitleri ne demek?": en çok çeşidi olan makinenin tüm içecekleri ve onda olmayıp başkalarında olanlar; her biri için ne olduğu ve bardaktaki kaba oranı (`veri/icecek-rehber.json`; oranlar genel tariftir, De'Longhi ml tablosu kullanılmadı)
+- "Kahve çeşitleri ne demek?": listedeki makinelerin yaptığı tüm kahveler, dört kapalı başlık altında (sıcak/soğuk × sade/sütlü), en çok çeşitli makinede olmayanlar işaretli; her biri için ne olduğu ve bardaktaki kaba oranı (`veri/icecek-rehber.json`; oranlar genel tariftir, De'Longhi ml tablosu kullanılmadı)
 - "Sırala" kutusu: toplam puan (varsayılan: düşükten yükseğe), tek bir kriter, fiyat ya da kahve çeşidi
 - Her satırın altında fark şeridi: bir önceki satıra ve listenin ilk modeline göre puan farkı; puanı değiştiren her kriter nedeniyle birlikte tek listede (yeşil artı, turuncu eksi, gri puana girmeyen fark: öğütücü, basınç)
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
