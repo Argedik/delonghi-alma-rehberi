@@ -223,7 +223,7 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=650874beb3"></script>
+<script src="data.js?v=6322704e29"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
@@ -333,44 +333,47 @@
     : `<span class="yes" title="${esc(i.soguk.join(", "))}">${i.sogukKahve === "Cold Brew" ? "Cold Brew + buzlu" : "Buzlu"}</span>`;
   const sogukSutHtml = i => i.sogukSut ? '<span class="yes">Var</span>' : '<span class="no">Yok</span>';
 
-  // İki model arasındaki farklar: özellik + puanı değiştiren kriterler + fiyat
   const litreJs = s => { if (!s) return null; const n = parseFloat(String(s).replace(",", ".")); return /ml/i.test(s) ? n / 1000 : n; };
   const fsay = (n, d = 1) => n.toLocaleString("tr-TR", { maximumFractionDigits: d });
   const kisa = m => m.ad.replace(/^DeLonghi /, "");
-  function ozFark(a, b) {   // b'nin a'ya göre artı/eksi/nötr farkları
+  // Özellik farkları; her biri puanı etkilediği kritere bağlı (null = puana girmiyor)
+  function ozFark(a, b) {
     const out = [], ia = a.icecek, ib = b.icecek;
-    const add = (c, t) => out.push([c, t]);
-    if (a.tip !== b.tip) add("fn", "Tip: " + a.tip + " → " + b.tip);
+    const add = (k, t) => out.push({ k, t });
+    if (a.tip !== b.tip) { add("kahve", a.tip + " → " + b.tip); add("kolaylik", a.tip + " → " + b.tip); }
     if (ia.kahveSayisi != null && ib.kahveSayisi != null && ia.kahveSayisi !== ib.kahveSayisi) {
       const d = ib.kahveSayisi - ia.kahveSayisi, sa = new Set([...ia.sicak, ...ia.soguk]);
       const yeni = [...ib.sicak, ...ib.soguk].filter(x => !sa.has(x));
-      add(d > 0 ? "fp" : "fm", (d > 0 ? "+" : "") + d + " kahve çeşidi" + (d > 0 && yeni.length && ia.kaynak === ib.kaynak ? " (" + yeni.slice(0, 3).join(", ") + (yeni.length > 3 ? "…" : "") + ")" : ""));
+      add("cesit", (d > 0 ? "+" : "") + d + " kahve" + (d > 0 && yeni.length && ia.kaynak === ib.kaynak ? " (" + yeni.slice(0, 3).join(", ") + (yeni.length > 3 ? "…" : "") + ")" : ""));
     }
-    if (ia.sut !== ib.sut) add(SUT_SIRA[ib.sut] > SUT_SIRA[ia.sut] ? "fp" : "fm", "Süt: " + SUT_AD[ia.sut] + " → " + SUT_AD[ib.sut]);
-    if (ia.sogukKahve !== ib.sogukKahve) add(SOG_SIRA[ib.sogukKahve] > SOG_SIRA[ia.sogukKahve] ? "fp" : "fm", "Soğuk kahve: " + ia.sogukKahve + " → " + ib.sogukKahve);
-    if (ia.sogukSut !== ib.sogukSut) add(ib.sogukSut ? "fp" : "fm", ib.sogukSut ? "Soğuk süt köpüğü var" : "Soğuk süt köpüğü yok");
-    if (a.ozet.ogutucu !== b.ozet.ogutucu) add(b.ozet.ogutucu ? "fp" : "fm", b.ozet.ogutucu ? "Öğütücü var" : "Öğütücü yok");
-    if (a.ozet.basinc && b.ozet.basinc && a.ozet.basinc !== b.ozet.basinc) add(b.ozet.basinc > a.ozet.basinc ? "fp" : "fm", "Basınç " + a.ozet.basinc + " → " + b.ozet.basinc + " bar");
+    if (ia.sogukKahve !== ib.sogukKahve) add("cesit", "soğuk kahve " + ia.sogukKahve.toLowerCase() + " → " + ib.sogukKahve.toLowerCase());
+    if (ia.sut !== ib.sut) add("sut", SUT_AD[ia.sut] + " → " + SUT_AD[ib.sut]);
+    if (ia.sogukSut !== ib.sogukSut) add("sut", ib.sogukSut ? "soğuk köpük var" : "soğuk köpük yok");
     const sa = litreJs(a.ozet.su), sb = litreJs(b.ozet.su);
-    if (sa && sb && Math.abs(sa - sb) >= 0.2) add(sb > sa ? "fp" : "fm", "Su haznesi " + fsay(sa) + " → " + fsay(sb) + " L");
-    if (a.ozet.uygulama !== b.ozet.uygulama) add(b.ozet.uygulama ? "fp" : "fm", b.ozet.uygulama ? "Uygulama/Wi-Fi var" : "Uygulama/Wi-Fi yok");
+    if (sa && sb && Math.abs(sa - sb) >= 0.2) add("kapasite", "su haznesi " + fsay(sa) + " → " + fsay(sb) + " L");
+    if (a.ozet.uygulama !== b.ozet.uygulama) add("akilli", b.ozet.uygulama ? "uygulama/Wi-Fi var" : "uygulama/Wi-Fi yok");
+    if (a.ozet.ogutucu !== b.ozet.ogutucu) add(null, b.ozet.ogutucu ? "Öğütücü var" : "Öğütücü yok");
+    if (a.ozet.basinc && b.ozet.basinc && a.ozet.basinc !== b.ozet.basinc) add(null, "Basınç " + a.ozet.basinc + " → " + b.ozet.basinc + " bar");
     return out;
   }
-  function kritFark(a, b) {  // toplam puana katkı farkı, büyükten küçüğe
-    const ws = K.reduce((s, k) => s + W[k.key], 0) || 1;
-    return K.map(k => [k.ad, W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws]).filter(([, v]) => Math.abs(v) >= 0.5)
-      .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4);
-  }
+  const KR_NEDEN = { kahve: "aroma ayarı", kolaylik: "ekran / tek tuş", bakim: "temizlik özellikleri", guven: "satıcı sayısı, resmi mağaza", kapasite: "çekirdek haznesi", akilli: "ekran", cesit: "soğuk/Cold Brew", sut: "süt sistemi" };
+  // Tek liste: puanı değiştiren her kriter (yeşil artı, turuncu eksi) + nedeni; puana girmeyen farklar gri
   function farkSatir(a, b, etiket, cls) {
     const dp = Math.round(tot(b)) - Math.round(tot(a)), df = b.fiyat - a.fiyat;
-    const oz = ozFark(a, b), kr = kritFark(a, b);
-    const puanT = (Math.round(dp) > 0 ? "+" : "") + Math.round(dp) + " puan";
-    const fiyatT = Math.abs(df) < 1 ? "aynı fiyat" : (df > 0 ? "+" : "−") + tl(Math.abs(df)) + (df > 0 ? " pahalı" : " ucuz");
+    const ws = K.reduce((s, k) => s + W[k.key], 0) || 1, oz = ozFark(a, b);
+    const kr = K.map(k => ({ k: k.key, ad: k.ad, v: W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws })).filter(x => Math.abs(x.v) >= 0.5)
+      .sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
+    const ks = new Set(kr.map(x => x.k));
+    const items = kr.map(x => {
+      const n = oz.filter(o => o.k === x.k).map(o => o.t);
+      return `<span class="${x.v > 0 ? "fp" : "fm"}"><b>${x.v > 0 ? "+" : "−"}${fsay(Math.abs(x.v))} ${esc(x.ad)}</b> · ${esc(n.length ? n.join(", ") : KR_NEDEN[x.k] || "")}</span>`;
+    });
+    const gri = oz.filter(o => !o.k || (!ks.has(o.k) && !(o.k === "kahve" || o.k === "kolaylik"))).map(o => `<span class="fn">${esc(o.t)} · ${o.k ? "puana etkisi çok küçük" : "puana girmiyor"}</span>`);
+    const fiyatT = Math.abs(df) < 1 ? "aynı fiyat" : "fiyat " + (df > 0 ? "+" : "−") + tl(Math.abs(df));
     return `<div class="fkl ${cls}"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
-      <span class="ps" style="color:${dp >= 0 ? "var(--good)" : "var(--bad)"}">${puanT}</span>
-      <span class="${df > 0 ? "fm" : "fp"}">${fiyatT}</span><span class="sep">|</span>
-      ${oz.length ? oz.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join("") : '<span class="grp-l">özellik farkı yok</span>'}
-      ${kr.length ? `<span class="sep">|</span><span class="grp-l">puan farkının kaynağı:</span>` + kr.map(([n, v]) => `<span class="${v > 0 ? "fp" : "fm"}">${esc(n)} ${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span>`).join("") : ""}</div>`;
+      <span class="ps" style="color:${dp > 0 ? "var(--good)" : dp < 0 ? "var(--bad)" : "var(--muted)"}">${dp > 0 ? "+" : ""}${dp} puan</span>
+      <span class="fn">${fiyatT}</span><span class="sep">|</span>
+      ${items.length || gri.length ? items.join("") + gri.join("") : '<span class="grp-l">fark yok</span>'}</div>`;
   }
 
   const list = document.getElementById("list");
@@ -394,7 +397,7 @@
       xs.map((m, n) => {
         const i = m.icecek, ncol = cols.length;
         const fk = n === 0
-          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır</span></div></td></tr>`
+          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span></span></div></td></tr>`
           : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "") : ""}</td></tr>`;
         const vr = m.varyant ? `<span class="sub">${m.varyant.map(v => esc(v.neden === "renk farkı" ? "Diğer renk: " + kisa(v) + " · " + tl(v.fiyat) : "Aynı model: " + kisa(v))).join(" · ")}</span>` : "";
         return `<tr data-id="${m.id}" class="has-fk">

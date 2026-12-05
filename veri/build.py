@@ -342,12 +342,10 @@ for m in modeller:
 # Her kriter 0–100. Önem (ağırlık) 0–100; toplam = Σ ağırlık·puan / Σ ağırlık (sayfada değiştirilebilir).
 KRITERLER = [
     ("kahve", "Kahve kalitesi", 95, "Tip: barista 100 › tam otomatik 80 › manuel espresso 60 › kombi 50 › kapsül 45 › filtre 25; aroma/sertlik ayarı +5."),
-    ("fp", "Fiyat/performans", 85, "Kahve, kolaylık, süt, bakım ve çeşit ortalamasının fiyatın kareköküne oranı; en iyisi 100."),
     ("kolaylik", "Kullanım kolaylığı", 80, "Kapsül 95 › tam otomatik 90 › filtre 80 › kombi 55 › manuel 45 › barista 40; ekran/dokunmatik +5, tek tuş/kişiselleştirme +5."),
     ("sut", "Süt köpürtme", 70, "Otomatik (sıcak + soğuk köpük) 100 › otomatik 90 › buhar çubuğu 55 › ayrı köpürtücü 40 › yok 0. Kaynak: resmi sayfa."),
     ("bakim", "Bakım kolaylığı", 60, "Otomatik temizleme 25, çıkarılabilir demleme ünitesi 20, kireç uyarısı 15, su filtresi 15, otomatik durulama 10, çıkarılabilir tepsi 10, bulaşık makinesi 5."),
-    ("fiyat", "Uygun fiyat", 55, "Log ölçek: 5.000 TL = 100, 260.000 TL = 0."),
-    ("guven", "Satın alma güvencesi", 50, "Satıcı sayısı (10+ = 40), resmi mağazada var 30, resmi fiyatın altında 20/10, Epey verisi resmiyle uyumlu 10 (çelişki başına −5)."),
+    ("guven", "Satın alma güvencesi", 50, "Satıcı sayısı (10+ = 40), resmi mağazada var 40, Epey verisi resmiyle uyumlu 20 (çelişki başına −5)."),
     ("cesit", "Kahve çeşidi", 45, "Resmi menüdeki kahve sayısı (20+ = 80) + soğuk kahve 10 + Cold Brew 10."),
     ("kapasite", "Kapasite", 35, "Su haznesi (1 L = 30, 2 L+ = 100) %70 + çekirdek haznesi (500 g = 100) %30."),
     ("akilli", "Akıllı özellikler", 20, "Mobil uygulama/Wi-Fi 100; renkli/LCD/dokunmatik ekran 50; yok 0."),
@@ -380,18 +378,12 @@ def puanla(m):
     su_p = 0 if su <= 0 else max(0, min(100, 30 + (su - 1) * 70))
     p["kapasite"] = round(0.7 * su_p + 0.3 * min(100, cek / 500 * 100))
     p["akilli"] = 100 if o["uygulama"] else 50 if re.search(r"LCD|Dokunmatik|LED Ekran|Dijital Kontrol", diger) else 0
-    p["fiyat"] = round(max(0, min(100, 100 * (lmax - math.log(m["fiyat"])) / (lmax - lmin))))
     g = min(m["saticiSayisi"], 10) * 4
-    g += 30 if m["resmi"] else 0
-    if m["resmi"]:
-        f = m["fiyat"] / m["resmi"] - 1
-        g += 20 if f <= -0.10 else 10 if f <= 0 else 0
+    g += 40 if m["resmi"] else 0
     k = m["kontrol"]
     if k and k["durum"] in ("otomatik", "elle"):
-        g += max(-10, 10 - 5 * k["catisma"])
+        g += max(0, 20 - 5 * k["catisma"])
     p["guven"] = max(0, min(100, g))
-    perf = (p["kahve"] + p["kolaylik"] + p["sut"] + p["bakim"] + p["cesit"]) / 5
-    p["_fp"] = perf / math.sqrt(m["fiyat"] / 1000)
     return {k: round(v) if not k.startswith("_") else v for k, v in p.items()}
 
 
@@ -415,9 +407,6 @@ for ids, neden in VARYANT:
 
 for m in modeller:
     m["puan"] = puanla(m)
-en_fp = max(m["puan"]["_fp"] for m in modeller)
-for m in modeller:
-    m["puan"]["fp"] = round(m["puan"].pop("_fp") / en_fp * 100)
 
 modeller.sort(key=lambda m: m["fiyat"])
 cikti = {
