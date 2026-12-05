@@ -14,7 +14,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 
 ## İçerik
 
-- Satıştaki **66 De'Longhi** modeli (05.12.2026; yalnız rengi farklı ilanlar tek satırda birleşik, diğer renk ve fiyatı model adının altında): tip, en düşük fiyat, kahve çeşidi (sıcak/soğuk), süt köpürtme (otomatik / buhar çubuğu / yok), soğuk kahve (Cold Brew / buzlu), soğuk süt köpüğü, öğütücü
+- Satıştaki De'Longhi makineleri (05.12.2026): 71 ilan, **56 satır**. Yalnız rengi farklı ilanlar ve tablodaki tüm özellikleri (tip, içecekler, süt, soğuk kahve, soğuk köpük, öğütücü, basınç, su haznesi, ekran, uygulama) aynı olan modeller tek satırda; en ucuzu kalır, diğerleri ve fiyatları model adının altında: tip, en düşük fiyat, kahve çeşidi (sıcak/soğuk), süt köpürtme (otomatik / buhar çubuğu / yok), soğuk kahve (Cold Brew / buzlu), soğuk süt köpüğü, öğütücü
 - Kahve, süt ve soğuk içecek bilgisi resmi sayfalardan: önce shop.delonghi.com.tr "İçecek Menüsü" (37 model), yoksa delonghi.com ürün verisi; ikisinde de yazmayan bilgi `—` (2 model)
 - 7 kriterle puanlama; fiyat ve satın alma güvencesi puana girmez (kahve kalitesi, kolaylık, süt, bakım, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
 - "Hepsinde ortak olan ve üstüne eklenenler": tüm makinelerin ortak tabanı (sıcak kahve → espresso) ve üstüne eklenen her özelliğin kaç makinede olduğu, en ucuz sahibi

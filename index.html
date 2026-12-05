@@ -270,7 +270,7 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=0149864abf"></script>
+<script src="data.js?v=8444b47092"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
@@ -278,6 +278,8 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tipCls = t => "chip t-" + t.split(" ")[0];
   const kisa = m => m.ad.replace(/^DeLonghi /, "");
+  const varOzet = vs => { const g = {}; for (const v of vs) (g[VAR_AD(v)] ||= []).push(kisa(v) + " (" + tl(v.fiyat) + ")"); return Object.entries(g).map(([k, xs]) => k + ": " + xs.join(", ")).join(" · "); };
+  const VAR_AD = v => ({ "renk farkı": "Diğer renk", "aynı özellik": "Aynı özellikte, daha pahalı" }[v.neden] || "Aynı model");
   const fark = m => m.resmi ? Math.round((m.fiyat / m.resmi - 1) * 100) : null;
   const tarih = R.tarih.split("-").reverse().join(".");
 
@@ -493,9 +495,9 @@
       xs.map((m, n) => {
         const i = m.icecek, ncol = cols.length;
         const fk = n === 0
-          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span></span></div></td></tr>`
+          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l" style="white-space:normal;line-height:1.9">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır · <span class="fp">yeşil = puanı artıran</span> <span class="fm">turuncu = puanı düşüren</span> <span class="fn">gri = puana girmeyen</span></span></div></td></tr>`
           : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "") : ""}</td></tr>`;
-        const vr = m.varyant ? `<span class="sub">${m.varyant.map(v => esc(v.neden === "renk farkı" ? "Diğer renk: " + kisa(v) + " · " + tl(v.fiyat) : "Aynı model: " + kisa(v))).join(" · ")}</span>` : "";
+        const vr = m.varyant ? `<span class="sub">${esc(varOzet(m.varyant))}</span>` : "";
         return `<tr data-id="${m.id}" class="has-fk">
           <td class="r dash">${sira.get(m.id)}</td>
           <td class="hide-s"><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
@@ -559,7 +561,7 @@
             <div class="price best"><div class="l">En düşük fiyat</div><div class="v">${tl2(m.fiyat)}</div></div>
             <div class="price"><div class="l">Resmi mağaza${m.resmiKod ? " · " + esc(m.resmiKod) : ""}</div><div class="v">${m.resmi ? tl(m.resmi) : "—"}</div></div>
           </div>
-          ${m.varyant ? `<p class="note">${m.varyant.map(v => `${v.neden === "renk farkı" ? "Diğer renk" : "Aynı model"}: <a href="${v.url}" target="_blank" rel="noopener">${esc(kisa(v))} ↗</a> · ${tl(v.fiyat)}`).join("<br>")}</p>` : ""}
+          ${m.varyant ? `<p class="note">${m.varyant.map(v => `${VAR_AD(v)}: <a href="${v.url}" target="_blank" rel="noopener">${esc(kisa(v))} ↗</a> · ${tl(v.fiyat)}`).join("<br>")}</p>` : ""}
           <div class="links"><a href="${m.url}" target="_blank" rel="noopener">Epey'de tüm fiyatlar ↗</a>${m.resmiKod ? `<a href="https://shop.delonghi.com.tr/arama?q=${encodeURIComponent(m.resmiKod)}" target="_blank" rel="noopener">De'Longhi resmi ↗</a>` : ""}</div>
         </div>
         <button class="close" aria-label="Kapat">×</button>

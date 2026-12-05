@@ -408,6 +408,28 @@ rehber = json.loads((VERI / "icecek-rehber.json").read_text(encoding="utf-8"))
 es_ad = {e: r["ad"] for r in rehber["icecek"] for e in r["es"]}
 for m in modeller:
     m["icecek"]["normal"] = sorted({es_ad.get(x, x) for x in m["icecek"]["sicak"] + m["icecek"]["soguk"]})
+
+# Aynı özellikli modeller: tablodaki her özellik (tip, içecekler, süt, soğuk kahve, soğuk köpük, öğütücü,
+# basınç, uygulama) + su haznesi + ekran/kolaylık puanı aynıysa en ucuzu kalır, diğerleri "varyant" olur.
+def _imza(m):
+    i, o = m["icecek"], m["ozet"]
+    return (m["tip"], tuple(i["normal"]), i["sut"], i["sogukSut"], i["sogukKahve"], o["ogutucu"], o["uygulama"],
+            o["basinc"], round(litre(o["su"]), 2) if litre(o["su"]) else None, m["puan"]["akilli"], m["puan"]["kolaylik"])
+_gruplar = {}
+for m in modeller:
+    _gruplar.setdefault(_imza(m), []).append(m)
+for grup in _gruplar.values():
+    if len(grup) < 2:
+        continue
+    grup.sort(key=lambda m: m["fiyat"])
+    ana = grup[0]
+    ana.setdefault("varyant", [])
+    for v in grup[1:]:
+        ana["varyant"].append({"id": v["id"], "ad": v["ad"], "fiyat": v["fiyat"], "url": v["url"], "neden": "aynı özellik"})
+        ana["varyant"].extend(v.get("varyant", []))
+        modeller.remove(v)
+print("Aynı özellikli birleşen:", sum(len(g) - 1 for g in _gruplar.values()))
+
 eksik = sorted({x for m in modeller for x in m["icecek"]["sicak"] + m["icecek"]["soguk"] if x not in es_ad})
 if eksik:
     print("Rehberde olmayan içecek adları:", eksik)
