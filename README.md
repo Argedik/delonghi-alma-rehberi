@@ -17,6 +17,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 - Satıştaki **71 De'Longhi** modeli (05.12.2026): tip, en düşük fiyat, resmi fiyat, fark, basınç, su haznesi, içecek sayısı, süt sistemi
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
 - Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, resmi mağazada var, üst fiyat; sütunlara tıklayarak sıralama
+- Resmi mağazada teknik özelliği olan 31 model için Epey ↔ resmi karşılaştırma (basınç, su haznesi, ağırlık, güç, çekirdek haznesi, fincan); çelişkiler ⚠ ile işaretli
 - Her model için detay: fiyatı belirleyen etkenler, en ucuz 4 teklif, Epey'deki tüm özellikler; `#model-id` ile doğrudan bağlantı
 
 ## Veri
@@ -25,6 +26,7 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 |---|---|
 | `veri/epey.json` | Epey'den toplanan ham özellikler ve teklifler |
 | `veri/resmi.txt` | shop.delonghi.com.tr fiyat listesi (`kod\|seri\|fiyat`) |
+| `veri/resmi-ozellik.json` | Resmi ürün sayfalarındaki teknik özellikler (36 kod; 6'sında tablo yok) |
 | `veri/elle.json` | Resmi sayfadan elle doğrulanan ek bilgiler |
 | `data.js` | Sayfanın okuduğu birleşik veri (üretilir) |
 

@@ -1,0 +1,1744 @@
+{
+ "ECAM220.50.BG": {
+  "u": "/magnifica-start-ecam22050bg-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 35"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "8,8"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "5"
+   ]
+  ]
+ },
+ "ECAM290.21.B": {
+  "u": "/magnifica-evo-ecam29021b-tam-otomatik-espresso-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,44"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "3"
+   ]
+  ]
+ },
+ "ECAM220.60.B": {
+  "u": "/delonghi-magnifica-start-ecam22060b-tam-otomatik-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 35"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "8,8"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "Siyah beyaz ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "4"
+   ]
+  ]
+ },
+ "ECAM223.61.GB": {
+  "u": "/delonghi-magnifica-start-ecam22361gb",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "35 × 24 × 44"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "8,8"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "Siyah beyaz ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "4"
+   ]
+  ]
+ },
+ "ICM14011.BK": {
+  "u": "/icm14011bk-filtre-kahve-mak",
+  "r": []
+ },
+ "ECAM290.83.TB": {
+  "u": "/magnifica-evo-ecam29083tb-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "7"
+   ]
+  ]
+ },
+ "ECAM290.85.SBB": {
+  "u": "/magnifica-evo-ecam29085sbb-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "7"
+   ]
+  ]
+ },
+ "ECAM292.81.SB": {
+  "u": "/magnifica-evo-ecam29281sb-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "35 x 24 x 44"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "8,8"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "7"
+   ]
+  ]
+ },
+ "ECAM310.60.B": {
+  "u": "/magnifica-evo-ecam31060b-next-tam-otomatik-espresso-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,9"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "2,4 inç TFT renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "10"
+   ]
+  ]
+ },
+ "ECAM320.61.G": {
+  "u": "/magnifica-plus-ecam32061g-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 × 44 × 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,7"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,9"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "10"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT dokunmatik renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "15"
+   ]
+  ]
+ },
+ "ECAM310.80.SB": {
+  "u": "/delonghi-magnifica-evo-next-ecam-31080sb-otomatik-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,9"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "2,4 inç TFT renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "13"
+   ]
+  ]
+ },
+ "EC9255.T": {
+  "u": "/delonghi-la-specialist-arte-evo-ec9255t",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "28,5 x 36,5 x 40"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,7"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "120"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,7"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    ""
+   ],
+   [
+    "Enerji Sınıfı",
+    ""
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    ""
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Tuş ve Kadran Paneli"
+   ]
+  ]
+ },
+ "EC9255.M": {
+  "u": "/delonghi-la-specialista-prestig-ec9255m-manuel-espresso-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "28,5 x 36,5 x 40"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,7"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "120"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,7"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    ""
+   ],
+   [
+    "Enerji Sınıfı",
+    ""
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    ""
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Tuş ve Kadran Paneli"
+   ],
+   [
+    "İçecek Menüsü Bu makineyle hazırlayabilecekleriniz SıcakSade Kahve Espresso Americano SoğukSade Kahve Cold Brew Ekstra Sıcak su",
+    ""
+   ],
+   [
+    "Espresso",
+    ""
+   ],
+   [
+    "Americano",
+    ""
+   ],
+   [
+    "Cold Brew",
+    ""
+   ],
+   [
+    "Sıcak su",
+    ""
+   ]
+  ]
+ },
+ "ECAM450.86.T": {
+  "u": "/eletta-explore-ecam45086t-tam-otomatik-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "26 x 45 x 38,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,4"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "300"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT tam dokunmatik renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "30"
+   ]
+  ]
+ },
+ "ECAM330.80.BXB": {
+  "u": "/magnifica-duo-ecam33080bxb-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "140"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,9"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "78-142"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / Frekans belirtilmemiş"
+   ],
+   [
+    "Ekran",
+    "2,4 inç TFT renkli ekran"
+   ],
+   [
+    "İçecek Seçeneği",
+    "20"
+   ]
+  ]
+ },
+ "EC9455.M": {
+  "u": "/la-specialista-ec9455m-manuel-barista-tipi-espresso-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "31,9 x 36,7 x 40"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "10,4"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "120"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    ""
+   ],
+   [
+    "Enerji Sınıfı",
+    ""
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    ""
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT dokunmatik renkli ekran"
+   ]
+  ]
+ },
+ "ECAM452.67.G": {
+  "u": "/eletta-explore-cold-brew-ecam45267g-tam-otomatik-kahve-makinesi1",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "26 x 45 x 38,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,4"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "300"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT dokunmatik renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "30"
+   ]
+  ]
+ },
+ "ECAM450.65.S": {
+  "u": "/eletta-explore-cold-brew-ecam45065s-tam-otomatik-kahve-makinesi",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "26 x 45 x 38,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,4"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "300"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT dokunmatik renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "28"
+   ]
+  ]
+ },
+ "ICM16710": {
+  "u": "/delonghi-filtre-kahve-mak-icm16710",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "16 x 31 x 35"
+   ],
+   [
+    "Giriş gücü (W)",
+    "1000"
+   ],
+   [
+    "Filtre kahve fincanı",
+    "10"
+   ],
+   [
+    "Filtre Kahve Haznesi",
+    "Çelik"
+   ],
+   [
+    "EUP (Otomatik Kapanma)",
+    "✓"
+   ],
+   [
+    "Kontrol paneli",
+    "2 düğme"
+   ],
+   [
+    "Aroma düğmesi",
+    "✓"
+   ],
+   [
+    "Termal karaf",
+    "✓"
+   ],
+   [
+    "Kağıt kahve filtresi",
+    "✓"
+   ],
+   [
+    "Su kabı kapasitesi",
+    "1.25"
+   ],
+   [
+    "Su filtresi",
+    "✓"
+   ],
+   [
+    "Su seviyesi göstergesi",
+    "✓"
+   ],
+   [
+    "Kireç çözme uyarısı",
+    "✓"
+   ],
+   [
+    "İçecek Seçeneği",
+    "Filtre Kahve"
+   ]
+  ]
+ },
+ "ICM16731": {
+  "u": "/delonghi-filtre-kahve-mak-icm16731",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "16 x 31 x 35"
+   ],
+   [
+    "Ağırlık (kg)",
+    "2,7"
+   ],
+   [
+    "Giriş gücü (W)",
+    "1000"
+   ],
+   [
+    "Voltaj/Frekans (V~Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Filtre kahve fincanı",
+    "10"
+   ],
+   [
+    "EUP (Otomatik Kapanma)",
+    "✓"
+   ],
+   [
+    "Makine gövdesi",
+    "siyah plastik"
+   ],
+   [
+    "Filtre Kahve Haznesi",
+    "Çelik"
+   ],
+   [
+    "Kontrol paneli",
+    "LCD ekran kontrolü + 4 dokunmatik düğme"
+   ],
+   [
+    "Programlanabilen zamanlayıcı",
+    "✓"
+   ],
+   [
+    "Tazelik göstergesi",
+    "✓"
+   ],
+   [
+    "Damlama önleyici sistem",
+    "✓"
+   ],
+   [
+    "Aroma tuşu",
+    "✓"
+   ],
+   [
+    "Termal karaf",
+    "✓"
+   ],
+   [
+    "Sabit kahve filtresi",
+    "✓"
+   ],
+   [
+    "Su kabı kapasitesi",
+    "1.25"
+   ],
+   [
+    "Su filtresi",
+    "✓"
+   ],
+   [
+    "Su seviyesi göstergesi",
+    "✓"
+   ]
+  ]
+ },
+ "BCO411.B": {
+  "u": "/delonghi-combi-kahve-mak-bco411b",
+  "r": [
+   [
+    "Filtre tutucusuz boyutlar (mm)",
+    "371x302x324"
+   ],
+   [
+    "Ağırlık (kg)",
+    "6,15"
+   ],
+   [
+    "Giriş gücü (W)",
+    "1750 (800+900)"
+   ],
+   [
+    "Gerilim/Frekans (W)",
+    "220/240-50/60"
+   ],
+   [
+    "Pompa basıncı (bar)",
+    "15"
+   ],
+   [
+    "Filtre kahve fincanı",
+    "10 fincan"
+   ],
+   [
+    "Maksimum fincan yüksekliği (espresso) (mm)",
+    "95"
+   ],
+   [
+    "Makine gövdesi",
+    "siyah plastik"
+   ],
+   [
+    "Makinenin önü",
+    "siyah plastik"
+   ],
+   [
+    "ESPRESSO MAKİNESİ",
+    ""
+   ],
+   [
+    "Capuccino system",
+    "✓"
+   ],
+   [
+    "2 fincan için krema diskli filtre tutucu",
+    "✓"
+   ],
+   [
+    "1 fincan için öğütülmüş kahve için krema diskli filtre tutucu",
+    "✓"
+   ],
+   [
+    "ESE podları için filtre diski",
+    "✓"
+   ],
+   [
+    "Çıkarılabilir su haznesi",
+    "✓"
+   ],
+   [
+    "Su kabı kapasitesi(espresso) (L)",
+    "1.2"
+   ]
+  ]
+ },
+ "EC9865.M": {
+  "u": "/la-specialista-maestro-ec9865m-manuel-espresso-makinesi",
+  "r": []
+ },
+ "EC9885.M": {
+  "u": "/delonghi-la-specialista-maestro-ec9885m",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "41,9 x 36,8 x 46,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "16"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "2,5"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    ""
+   ],
+   [
+    "Enerji Sınıfı",
+    ""
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    ""
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Tuş ve Kadran Paneli"
+   ],
+   [
+    "Öğütme Ayarı",
+    "15"
+   ],
+   [
+    "İçecek Seçeneği",
+    "10"
+   ]
+  ]
+ },
+ "ECAM470.85.MB": {
+  "u": "/eletta-ultra-ecam47085mb-tam-oto",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "23,5 x 45,5 x 38"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "11,1"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "140"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "280"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "Belirtilmemiş"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "80-140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "4,3 inç Dokunmatik Renkli Ekran"
+   ],
+   [
+    "İçecek Seçeneği",
+    "50+"
+   ]
+  ]
+ },
+ "EC685.BK": {
+  "u": "/delonghi-dedica-ec685",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "15 x 33 x 30,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "4,2"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "120"
+   ],
+   [
+    "Giriş gücü (W)",
+    "1350"
+   ],
+   [
+    "Voltaj/Frekans (V~Hz)",
+    "220/240-50-60"
+   ],
+   [
+    "Pompa basıncı(bar)",
+    "15"
+   ],
+   [
+    "Termoblok",
+    "✓"
+   ],
+   [
+    "Ekran",
+    "Tuşlu Panel"
+   ],
+   [
+    "İçecek Seçeneği",
+    "3"
+   ]
+  ]
+ },
+ "ECOV311.BG": {
+  "u": "/delonghi-icona-v-manu-esp-mk-ecov311",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "25,5 x 29 x 31,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "4,3"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "77"
+   ],
+   [
+    "Pompa basıncı(bar)",
+    "15"
+   ],
+   [
+    "Su Haznesi Kapasitesi",
+    "1,4"
+   ],
+   [
+    "Giriş gücü (W)",
+    "1100"
+   ],
+   [
+    "Voltaj/Frekans (V~Hz)",
+    "220/240-50-60"
+   ],
+   [
+    "Cappuccino System",
+    "✓"
+   ],
+   [
+    "Çıkarılabilir su haznesi",
+    "✓"
+   ],
+   [
+    "Çıkarılabilir damlama tepsisi",
+    "✓"
+   ],
+   [
+    "Ekran",
+    ""
+   ]
+  ]
+ },
+ "EC890.GR": {
+  "u": "/delonghi-dedica-duo-ec890-233",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "15 x 33 x 30,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "4,20"
+   ],
+   [
+    "Maksimum fincan yüksekliği (mm)",
+    "120"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Termoblok",
+    "✓"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,1"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Dijital Ekran ve Renkli Dokunmatik Simgeler"
+   ],
+   [
+    "İçecek Seçeneği",
+    "3"
+   ]
+  ]
+ },
+ "EC885.GY": {
+  "u": "/delonghi-dedica-manuel-esp-mak-ec885-237",
+  "r": []
+ },
+ "ECAM290.81.TB": {
+  "u": "/delonghi-magnifica-evo-ecam290-81",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 x 44 x 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,6"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,8"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Renkli ikonlu “Soft Touch Panel”"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "7"
+   ]
+  ]
+ },
+ "ECAM320.60.B": {
+  "u": "/magnifica-plus-ecam320",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24 × 44 × 36"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,75"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,9"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220–240 V / 50–60 Hz"
+   ],
+   [
+    "Ekran",
+    "3,5 inç TFT dokunmatik renkli ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13 kademe"
+   ],
+   [
+    "İçecek Seçeneği",
+    "15"
+   ]
+  ]
+ },
+ "ECAM322.70.SB": {
+  "u": "/magnifica-plus-ecam322",
+  "r": []
+ },
+ "EXAM420.55.BW": {
+  "u": "/delonghi-rivelia-start-exam420",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "24,5 x 43 x 38,5"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "9,45"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "15"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "250 (2 adet değiştirilebilir çekirdek haznesi)"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "1,4"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "250"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "80-143"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "Dokunmatik İkonlu Kontrol Paneli"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "10"
+   ]
+  ]
+ },
+ "ECAM312.80.TB": {
+  "u": "/magnifica-evo-next-ecam312",
+  "r": []
+ },
+ "EC9155.GR": {
+  "u": "/la-specialista-arte-ec9155-261",
+  "r": []
+ },
+ "ECAM630.75.TSM": {
+  "u": "/primadonna-aromatic-ecam63075",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "26,2 x 46,3 x 40,7"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "12,57"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "500"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "2,2"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "5 inç TFT renkli dokunmatik ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "29"
+   ]
+  ]
+ },
+ "ECAM630.75.TM": {
+  "u": "/primadonna-aromatic-ecam630",
+  "r": [
+   [
+    "Boyutlar (GxDxY) (cm)",
+    "26,2 x 46,3 x 40,7"
+   ],
+   [
+    "Ağırlık (Kg)",
+    "12,57"
+   ],
+   [
+    "Pompa Basıncı (bar)",
+    "19"
+   ],
+   [
+    "Çekirdek Kapasitesi (g)",
+    "500"
+   ],
+   [
+    "Su Haznesi Kapasitesi (L)",
+    "2,2"
+   ],
+   [
+    "Öğütülmüş Kahve Haznesi Kapasitesi (g)",
+    "14"
+   ],
+   [
+    "Enerji Sınıfı",
+    "A"
+   ],
+   [
+    "Kahve Dağıtıcısı Ayarı (mm)",
+    "140"
+   ],
+   [
+    "Giriş Gücü (W)",
+    "1450"
+   ],
+   [
+    "Voltaj / Frekans (V-Hz)",
+    "220-240 V / 50-60 Hz"
+   ],
+   [
+    "Ekran",
+    "5 inç TFT renkli dokunmatik ekran"
+   ],
+   [
+    "Öğütme Ayarı",
+    "13"
+   ],
+   [
+    "İçecek Seçeneği",
+    "29"
+   ]
+  ]
+ }
+}

@@ -20,6 +20,58 @@ for satir in (VERI / "resmi.txt").read_text(encoding="utf-8").splitlines():
 
 norm = lambda s: re.sub(r"[^A-Z0-9]", "", s.upper())
 
+resmi_oz = json.loads((VERI / "resmi-ozellik.json").read_text(encoding="utf-8"))
+
+
+def sayi(s):
+    m = re.search(r"\d+(?:[.,]\d+)?", s or "")
+    return float(m.group().replace(",", ".")) if m else None
+
+
+def litre(s):
+    v = sayi(s)
+    if v is None:
+        return None
+    return v / 1000 if re.search(r"\bml\b", s or "", re.I) else v
+
+
+# (resmi etiket deseni, Epey özellik adları, dönüştürücü, tolerans)
+ESLEME = [
+    (r"^Pompa bas", ["Basınç Gücü"], sayi, 0),
+    (r"^Su (Haznesi|kabı|Tankı) Kapasitesi", ["Su Kapasitesi"], litre, 0.05),
+    (r"^Ağırlık", ["Ağırlık"], sayi, 0.35),
+    (r"^Giriş g", ["Güç"], sayi, 0),
+    (r"^Çekirdek Kapasitesi", ["Çekirdek Haznesi"], sayi, 0),
+    (r"^Filtre kahve fincanı", ["Bardak Kapasitesi", "Fincan Kapasitesi"], sayi, 0),
+]
+
+
+def karsilastir(resmi_satirlar, duz):
+    """Resmi satırları Epey değerleriyle eşleştir: [etiket, resmi, epey, durum]; durum: ok | catisma | yalniz."""
+    satirlar, catisma = [], 0
+    for etiket, deger in resmi_satirlar:
+        if not deger or deger in ("Belirtilmemiş",):
+            continue
+        epey, durum = "", "yalniz"
+        for desen, adlar, cevir, tol in ESLEME:
+            if re.search(desen, etiket, re.I):
+                adlar_var = [a for a in adlar if a in duz]
+                if adlar_var:
+                    epey = " / ".join(duz[a] for a in adlar_var)
+                    r, e = cevir(deger), [cevir(duz[a]) for a in adlar_var]
+                    durum = "ok" if r is not None and all(x is not None and abs(x - r) <= tol for x in e) else "catisma"
+                break
+        else:
+            if re.search(r"^Filtre Kahve Haznesi", etiket, re.I) and "Cam Hazne" in duz:
+                epey = "Cam hazne: " + duz["Cam Hazne"]
+                durum = "ok" if (deger.lower() == "cam") == (duz["Cam Hazne"] == "Var") else "catisma"
+            elif re.search(r"^Su filtresi", etiket, re.I) and "Su Filtre Sistemi" in duz:
+                epey = duz["Su Filtre Sistemi"]
+                durum = "ok" if (deger == "✓") == (epey == "Var") else "catisma"
+        catisma += durum == "catisma"
+        satirlar.append([etiket, deger, epey, durum])
+    return satirlar, catisma
+
 
 def resmi_esle(ad):
     """Epey adındaki model kodunu resmi mağaza kodlarıyla eşleştir (renk son eki atılarak)."""
@@ -124,7 +176,25 @@ for p in ham["P"]:
     else:
         etiket.append("Resmi mağazada listelenmiyor: eski model ya da yalnız 3. taraf satıcıda.")
 
+    kontrol = None
+    if p["u"] in elle:
+        n_cat = sum("⚠" in s[2] for s in elle[p["u"]]["satirlar"])
+        kontrol = {"durum": "elle", "catisma": n_cat}
+        if n_cat:
+            etiket.append(f"⚠ Epey ile resmi sayfa {n_cat} özellikte çelişiyor; detayda karşılaştırmaya bakın.")
+    elif rkod and rkod in resmi_oz:
+        ro = resmi_oz[rkod]
+        if ro["r"]:
+            satirlar, n_cat = karsilastir(ro["r"], duz)
+            kontrol = {"durum": "otomatik", "catisma": n_cat, "kod": rkod,
+                       "kaynak": "https://shop.delonghi.com.tr" + ro["u"], "satirlar": satirlar}
+            if n_cat:
+                etiket.append(f"⚠ Epey ile resmi sayfa {n_cat} özellikte çelişiyor; detayda karşılaştırmaya bakın.")
+        else:
+            kontrol = {"durum": "resmiBos", "catisma": 0, "kod": rkod, "kaynak": "https://shop.delonghi.com.tr" + ro["u"]}
+
     modeller.append({
+        "kontrol": kontrol,
         "id": p["u"],
         "ad": ad,
         "tip": tip,
@@ -168,3 +238,10 @@ esles = sum(1 for m in modeller if m["resmi"])
 print(f"{len(modeller)} model, {esles} resmi fiyat eşleşti")
 from collections import Counter
 print(Counter(m["tip"] for m in modeller))
+print(Counter((m["kontrol"] or {}).get("durum", "yok") for m in modeller))
+for m in modeller:
+    k = m["kontrol"]
+    if k and k.get("satirlar"):
+        for s in k["satirlar"]:
+            if s[3] == "catisma":
+                print(f"  ⚠ {m['ad']}: {s[0]} resmi={s[1]} epey={s[2]}")
