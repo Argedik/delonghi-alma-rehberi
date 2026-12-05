@@ -297,6 +297,16 @@ cikti = {
     + json.dumps(cikti, ensure_ascii=False, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
+# Tarayıcı/GitHub Pages önbelleği eski data.js'i vermesin: index.html'deki adrese içerik özeti yaz.
+import hashlib
+surum = hashlib.sha1((KOK / "data.js").read_bytes()).hexdigest()[:10]
+sayfa = KOK / "index.html"
+html = sayfa.read_text(encoding="utf-8")
+yeni = re.sub(r'src="data\.js(\?v=[0-9a-f]+)?"', f'src="data.js?v={surum}"', html)
+if yeni != html:
+    sayfa.write_text(yeni, encoding="utf-8")
+print("data.js sürümü:", surum)
+
 esles = sum(1 for m in modeller if m["resmi"])
 print(f"{len(modeller)} model, {esles} resmi fiyat eşleşti")
 from collections import Counter
