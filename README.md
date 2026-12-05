@@ -14,11 +14,12 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 
 ## İçerik
 
-- Satıştaki **71 De'Longhi** modeli (05.12.2026): tip, en düşük fiyat, resmi fiyat, fark, basınç, su haznesi, içecek sayısı, süt sistemi
+- Satıştaki **71 De'Longhi** modeli (05.12.2026): tip, en düşük fiyat, kahve çeşidi (sıcak/soğuk), süt köpürtme (otomatik / buhar çubuğu / yok), soğuk kahve (Cold Brew / buzlu), soğuk süt köpüğü, öğütücü
+- Kahve, süt ve soğuk içecek bilgisi resmi sayfalardan: önce shop.delonghi.com.tr "İçecek Menüsü" (37 model), yoksa delonghi.com ürün verisi; ikisinde de yazmayan bilgi `—` (2 model)
 - 10 kriterle puanlama (kahve kalitesi, fiyat/performans, kolaylık, süt, bakım, uygun fiyat, güvence, çeşit, kapasite, akıllı özellikler); önem puanları sayfada değiştirilebilir, toplam puan önem ağırlıklı ortalamadır. Kurallar `veri/build.py` içindeki `KRITERLER` ve `puanla()`'da
-- "Sırala" kutusu: toplam puan, tek bir kriter, fiyat ya da resmi fiyata göre indirim
+- "Sırala" kutusu: toplam puan, tek bir kriter, fiyat ya da kahve çeşidi
 - Tipe göre fiyat merdiveni: filtre → kapsül → manuel espresso → kombi → tam otomatik → barista
-- Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, resmi mağazada var, üst fiyat; sütunlara tıklayarak sıralama
+- Filtreler: arama, öğütücülü, otomatik süt, uygulama/Wi-Fi, soğuk kahve, soğuk süt köpüğü, üst fiyat; sütunlara tıklayarak sıralama
 - Resmi mağazada teknik özelliği olan 31 model için Epey ↔ resmi karşılaştırma (basınç, su haznesi, ağırlık, güç, çekirdek haznesi, fincan); çelişkiler ⚠ ile işaretli
 - Her model için detay: fiyatı belirleyen etkenler, en ucuz 4 teklif, Epey'deki tüm özellikler; `#model-id` ile doğrudan bağlantı
 
@@ -30,6 +31,8 @@ Tek marka üzerinden kahve makinesi alma rehberi: Türkiye'de **satışta olan**
 | `veri/resmi.txt` | shop.delonghi.com.tr fiyat listesi (`kod\|seri\|fiyat`) |
 | `veri/resmi-ozellik.json` | Resmi ürün sayfalarındaki teknik özellikler (36 kod; 6'sında tablo yok) |
 | `veri/elle.json` | Resmi sayfadan elle doğrulanan ek bilgiler |
+| `veri/resmi-menu.json` | shop.delonghi.com.tr içecek menüleri (`veri/topla_tr_menu.py`) |
+| `veri/global.json` | delonghi.com ürün verisi: tarifler, süt sistemi (`veri/topla_global.py`) |
 | `data.js` | Sayfanın okuduğu birleşik veri (üretilir) |
 
 ```bash

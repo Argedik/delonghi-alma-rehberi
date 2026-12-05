@@ -77,6 +77,11 @@
   #list tbody tr:hover td { background: var(--chip); }
   .thumb { width: 44px; height: 44px; border-radius: 8px; background: #fff; border: 1px solid var(--line); object-fit: contain; display: block; }
   .mname { font-weight: 600; }
+  .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .yes { color: var(--good); font-weight: 600; } .no { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .ic-grid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: start; margin-bottom: 6px; }
+  .ic-grid > b { font-size: 14px; padding-top: 2px; }
   .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
   .t-Filtre { background: #f3e5d8; color: #8a4b22; }
   .t-Kapsül { background: #e8e4f6; color: #5a3fa0; }
@@ -188,8 +193,8 @@
       <label class="tg" data-f="ogutucu"><input type="checkbox">Öğütücülü</label>
       <label class="tg" data-f="sut"><input type="checkbox">Otomatik süt</label>
       <label class="tg" data-f="uygulama"><input type="checkbox">Uygulama/Wi-Fi</label>
-      <label class="tg" data-f="resmi"><input type="checkbox">Resmi mağazada var</label>
-      <label class="tg" data-f="catisma"><input type="checkbox">⚠ Epey ile çelişen</label>
+      <label class="tg" data-f="soguk"><input type="checkbox">Soğuk kahve</label>
+      <label class="tg" data-f="sogukSut"><input type="checkbox">Soğuk süt köpüğü</label>
       <select id="max" aria-label="Üst fiyat">
         <option value="">Her fiyat</option><option>10000</option><option>20000</option><option>30000</option><option>50000</option><option>100000</option>
       </select>
@@ -203,7 +208,7 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=6bc650d5b2"></script>
+<script src="data.js?v=e4e29d5f50"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
@@ -214,9 +219,9 @@
   const tarih = R.tarih.split("-").reverse().join(".");
 
   document.getElementById("meta").textContent = "Veri: " + tarih + " · " + R.kaynak;
-  document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde alınmıştır; satın almadan önce satıcıdan doğrulayın. Özellikler Epey'den; ⚠ işaretli satırlar resmi sayfayla çelişir.";
+  document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde Epey'den alınmıştır; satın almadan önce satıcıdan doğrulayın. Kahve çeşidi, süt köpürtme ve soğuk içecek bilgisi De'Longhi resmi sayfalarından (önce shop.delonghi.com.tr, yoksa delonghi.com); resmi sayfada yazmayan bilgi — ile gösterilir.";
 
-  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, resmi: false, catisma: false, max: null, sort: "puan", dir: -1 };
+  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, soguk: false, sogukSut: false, max: null, sort: "puan", dir: -1 };
 
   // Kriterler ve önem puanları (tarayıcıda hatırlanır)
   const K = R.kriterler, VARS = Object.fromEntries(K.map(k => [k.key, k.agirlik]));
@@ -247,7 +252,7 @@
   // Sıralama kutusu
   const SORTS = [["puan|-1", "Toplam puan (yüksekten düşüğe)"], ["puan|1", "Toplam puan (düşükten yükseğe)"],
     ...K.slice().sort((a, b) => b.agirlik - a.agirlik).map(k => ["k:" + k.key + "|-1", k.ad + " puanı (yüksekten düşüğe)"]),
-    ["fiyat|1", "Fiyat (ucuzdan pahalıya)"], ["fiyat|-1", "Fiyat (pahalıdan ucuza)"], ["fark|1", "Resmi fiyata göre en indirimli"]];
+    ["fiyat|1", "Fiyat (ucuzdan pahalıya)"], ["fiyat|-1", "Fiyat (pahalıdan ucuza)"], ["kahve|-1", "Kahve çeşidi (çoktan aza)"]];
   const sel = document.getElementById("sort");
   sel.innerHTML = SORTS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
   sel.addEventListener("change", () => { const [s, d] = sel.value.split("|"); st.sort = s; st.dir = +d; render(); });
@@ -261,22 +266,14 @@
   }
   document.getElementById("podium").addEventListener("click", e => { const p = e.target.closest(".pod"); if (p) location.hash = p.dataset.id; });
   function guncelle() { siraHesapla(); wsum(); podium(); render(); if (dlg.open && location.hash) open(location.hash.slice(1)); }
-  const nCat = m => m.kontrol ? m.kontrol.catisma : -1;
-  const kontrolHtml = m => {
-    const k = m.kontrol;
-    if (!k) return '<span class="dash" title="Resmi mağazada yok">—</span>';
-    if (k.durum === "resmiBos") return '<span class="dash" title="Resmi sayfada teknik özellik yok">boş</span>';
-    return k.catisma ? `<span class="up" title="${k.catisma} özellik çelişiyor">⚠ ${k.catisma}</span>` : '<span class="down" title="Karşılaştırılan özellikler uyumlu">✓</span>';
-  };
 
   // İstatistik
-  const indirimli = M.filter(m => fark(m) !== null && fark(m) <= -15).length;
   document.getElementById("stats").innerHTML = [
     ["Satıştaki model", M.length],
     ["En ucuz", tl(M[0].fiyat)],
     ["En pahalı", tl(M[M.length - 1].fiyat)],
-    ["Resmi fiyatın %15+ altında", indirimli + " model"],
-    ["Epey ile resmi çelişen", M.filter(m => nCat(m) > 0).length + " model"],
+    ["Otomatik süt köpürten", M.filter(m => m.icecek.sut === "Otomatik").length + " model"],
+    ["Soğuk süt köpüğü yapan", M.filter(m => m.icecek.sogukSut).length + " model"],
   ].map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v num">${v}</div></div>`).join("");
 
   // Fiyat merdiveni (log ölçek)
@@ -306,13 +303,20 @@
   }));
 
   const COLS = [
-    ["#", "puan", "r"], ["", null, "hide-s"], ["Model", "ad", ""], ["Puan", "puan", "r"], ["Tip", "tip", "hide-s"], ["En düşük", "fiyat", "r"], ["Resmi", "resmi", "r hide-m"],
-    ["Fark", "fark", "r hide-s"], ["Basınç", "basinc", "r hide-m"], ["Su", "su", "r hide-m"], ["İçecek", "icecek", "r hide-m"],
-    ["Süt", "sut", "hide-m"], ["Satıcı", "satici", "r hide-m"], ["Resmi kontrol", "kontrol", "r hide-s"],
+    ["#", "puan", "r"], ["", null, "hide-s"], ["Model", "ad", ""], ["Puan", "puan", "r"], ["Tip", "tip", "hide-s"], ["Fiyat", "fiyat", "r"],
+    ["Kahve çeşidi", "kahve", "r"], ["Süt köpürtme", "sut", ""], ["Soğuk kahve", "soguk", ""], ["Soğuk süt köpüğü", "sogukSut", ""], ["Öğütücü", "ogutucu", "hide-s"],
   ];
-  const key = (m, s) => s.startsWith("k:") ? m.puan[s.slice(2)] : ({ puan: tot(m), ad: m.ad, tip: R.tipSira.indexOf(m.tip), fiyat: m.fiyat, resmi: m.resmi ?? Infinity, fark: fark(m) ?? Infinity,
-    basinc: m.ozet.basinc ?? -1, su: parseFloat(m.ozet.su) * (/ml/.test(m.ozet.su) ? .001 : 1) || -1, icecek: m.ozet.icecekSayisi,
-    sut: m.ozet.sut, satici: m.saticiSayisi, kontrol: -nCat(m) })[s];
+  const SUT_SIRA = { "Otomatik": 3, "Buhar çubuğu": 2, "Ayrı köpürtücü": 1, "Yok": 0 }, SOG_SIRA = { "Cold Brew": 2, "Buzlu": 1, "Yok": 0 };
+  const key = (m, s) => s.startsWith("k:") ? m.puan[s.slice(2)] : ({ puan: tot(m), ad: m.ad, tip: R.tipSira.indexOf(m.tip), fiyat: m.fiyat,
+    kahve: m.icecek.kahveSayisi ?? -1, sut: SUT_SIRA[m.icecek.sut] * 10 + (m.icecek.sogukSut ? 1 : 0), soguk: SOG_SIRA[m.icecek.sogukKahve] * 100 + m.icecek.soguk.length,
+    sogukSut: m.icecek.sogukSut ? 1 : 0, ogutucu: m.ozet.ogutucu ? 1 : 0 })[s];
+  const SUT_AD = { "Otomatik": "Otomatik", "Buhar çubuğu": "Buhar çubuğu (elle)", "Ayrı köpürtücü": "Ayrı köpürtücü", "Yok": "Yok" };
+  const kahveHtml = i => i.kahveSayisi == null ? '<span class="dash" title="Resmi sayfada içecek listesi yok">—</span>'
+    : `<span title="${esc([...i.sicak, ...i.soguk].join(", "))}"><b>${i.kahveSayisi}</b><span class="sub">${i.sicak.length} sıcak${i.soguk.length ? " · " + i.soguk.length + " soğuk" : ""}</span></span>`;
+  const sutHtml = i => i.sut === "Yok" ? '<span class="no">Yok</span>' : `<span class="${i.sut === "Otomatik" ? "yes" : ""}">${SUT_AD[i.sut]}</span>${i.sutAd ? `<span class="sub">${esc(i.sutAd)}</span>` : ""}`;
+  const sogukHtml = i => i.sogukKahve === "Yok" ? '<span class="no">Yok</span>'
+    : `<span class="yes" title="${esc(i.soguk.join(", "))}">${i.sogukKahve === "Cold Brew" ? "Cold Brew + buzlu" : "Buzlu"}</span><span class="sub">${i.soguk.length} tarif</span>`;
+  const sogukSutHtml = i => i.sogukSut ? '<span class="yes">Var</span>' : '<span class="no">Yok</span>';
 
   const list = document.getElementById("list");
   list.addEventListener("click", e => {
@@ -325,7 +329,7 @@
     let xs = M.filter(m =>
       (!st.tip || m.tip === st.tip) && (!st.q || m.ad.toLowerCase().includes(st.q)) &&
       (!st.ogutucu || m.ozet.ogutucu) && (!st.sut || m.ozet.sut === "Otomatik") &&
-      (!st.uygulama || m.ozet.uygulama) && (!st.resmi || m.resmi) && (!st.catisma || nCat(m) > 0) && (!st.max || m.fiyat <= st.max));
+      (!st.uygulama || m.ozet.uygulama) && (!st.soguk || m.icecek.sogukKahve !== "Yok") && (!st.sogukSut || m.icecek.sogukSut) && (!st.max || m.fiyat <= st.max));
     xs = xs.slice().sort((a, b) => { const x = key(a, st.sort), y = key(b, st.sort); return (x > y ? 1 : x < y ? -1 : a.fiyat - b.fiyat) * st.dir; });
     document.getElementById("count").textContent = xs.length + " / " + M.length + " model" + (st.tip ? " · " + st.tip : "");
     const arrow = s => st.sort === s ? (st.dir > 0 ? " ↑" : " ↓") : "";
@@ -333,7 +337,7 @@
     const cols = COLS.slice(); if (kk) cols.splice(4, 0, [kk.ad, st.sort, "r"]);
     list.innerHTML = "<thead><tr>" + cols.map(([t, s, c], i) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s && i ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
       xs.map(m => {
-        const f = fark(m);
+        const i = m.icecek;
         return `<tr data-id="${m.id}">
           <td class="r dash">${sira.get(m.id)}</td>
           <td class="hide-s"><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
@@ -342,22 +346,31 @@
           ${kk ? `<td class="r">${rozet(m.puan[kk.key])}</td>` : ""}
           <td class="hide-s"><span class="${tipCls(m.tip)}">${m.tip}</span></td>
           <td class="r"><b>${tl(m.fiyat)}</b></td>
-          <td class="r hide-m">${m.resmi ? tl(m.resmi) : '<span class="dash">—</span>'}</td>
-          <td class="r hide-s ${f == null ? "dash" : f < 0 ? "down" : f > 0 ? "up" : ""}">${f == null ? "—" : (f > 0 ? "+" : "") + f + "%"}</td>
-          <td class="r hide-m">${m.ozet.basinc ? m.ozet.basinc + " bar" : '<span class="dash">—</span>'}</td>
-          <td class="r hide-m">${esc(m.ozet.su || "—")}</td>
-          <td class="r hide-m">${m.ozet.icecekSayisi}</td>
-          <td class="hide-m">${m.ozet.sut === "Yok" ? '<span class="dash">Yok</span>' : m.ozet.sut}</td>
-          <td class="r hide-m">${m.saticiSayisi}</td>
-          <td class="r hide-s">${kontrolHtml(m)}</td></tr>`;
+          <td class="r">${kahveHtml(i)}</td>
+          <td>${sutHtml(i)}</td>
+          <td>${sogukHtml(i)}</td>
+          <td>${sogukSutHtml(i)}</td>
+          <td class="hide-s">${m.ozet.ogutucu ? "Var" : '<span class="no">Yok</span>'}</td></tr>`;
       }).join("") + "</tbody>";
   }
 
   // Detay
   const dlg = document.getElementById("dlg");
+  const chipler = xs => xs.length ? `<div class="chips">${xs.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : '<span class="no">Yok</span>';
+  function icecekBlok(m) {
+    const i = m.icecek;
+    const kay = i.kaynak ? `<a href="${i.kaynakUrl}" target="_blank" rel="noopener">${esc(i.kaynak)} ↗</a>${i.kaynakNot ? " · " + esc(i.kaynakNot) : ""}` : "resmi sayfada içecek listesi yok";
+    return `<h4>Neler yapabiliyor? <small class="note">· kaynak: ${kay}</small></h4>
+      <div class="ic-grid">
+        <b>Süt köpürtme</b><div>${sutHtml(i)}${i.sutNot ? `<span class="sub">${esc(i.sutNot)}</span>` : ""}</div>
+        <b>Soğuk süt köpüğü</b><div>${sogukSutHtml(i)}</div>
+        <b>Sıcak kahveler</b><div>${i.kahveSayisi == null ? '<span class="dash">—</span>' : chipler(i.sicak)}</div>
+        <b>Soğuk kahveler</b><div>${i.kahveSayisi == null ? '<span class="dash">—</span>' : chipler(i.soguk)}</div>
+      </div>
+      ${i.sut === "Buhar çubuğu" ? '<p class="note">Buhar çubuğu: sütü sen köpürtürsün; cappuccino/latte elle yapılır, makine menüsünde ayrı tuş olarak görünmez.</p>' : ""}`;
+  }
   function open(id) {
     const m = M.find(x => x.id === id); if (!m) return;
-    const f = fark(m);
     let spec = "";
     for (const [g, rows] of Object.entries(m.ozellik)) {
       spec += `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>` + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
@@ -385,23 +398,23 @@
           <span class="${tipCls(m.tip)}">${m.tip}</span>
           <h3>${esc(m.ad)}</h3>
           <div class="prices">
-            <div class="price best"><div class="l">En düşük (${m.saticiSayisi} teklif)</div><div class="v">${tl2(m.fiyat)}</div></div>
+            <div class="price best"><div class="l">En düşük fiyat</div><div class="v">${tl2(m.fiyat)}</div></div>
             <div class="price"><div class="l">Resmi mağaza${m.resmiKod ? " · " + esc(m.resmiKod) : ""}</div><div class="v">${m.resmi ? tl(m.resmi) : "—"}</div></div>
-            ${f != null ? `<div class="price"><div class="l">Resmiye göre</div><div class="v ${f < 0 ? "down" : f > 0 ? "up" : ""}">${f > 0 ? "+" : ""}${f}%</div></div>` : ""}
           </div>
           <div class="links"><a href="${m.url}" target="_blank" rel="noopener">Epey'de tüm fiyatlar ↗</a>${m.resmiKod ? `<a href="https://shop.delonghi.com.tr/arama?q=${encodeURIComponent(m.resmiKod)}" target="_blank" rel="noopener">De'Longhi resmi ↗</a>` : ""}</div>
         </div>
         <button class="close" aria-label="Kapat">×</button>
       </div>
       <div class="dbody">
+        ${icecekBlok(m)}
         <h4>Puan kartı · ${rozet(tot(m))} <small class="note">${sira.get(m.id)}. sıra / ${M.length}</small></h4>
         <div class="bars">${K.slice().sort((a, b) => W[b.key] - W[a.key]).map(k =>
           `<div class="brow"><div>${esc(k.ad)} <span class="bw">önem ${W[k.key]}</span></div><div class="bt"><div class="bf" style="width:${m.puan[k.key]}%;background:${renk(m.puan[k.key])}"></div></div><div class="r num">${m.puan[k.key]}</div></div>`).join("")}</div>
         <h4>Fiyatı belirleyenler</h4>
         <ul class="why-list">${m.etiket.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         <h4>En ucuz teklifler</h4>
-        <div class="scroll"><table class="tbl"><thead><tr><th>Site</th><th>Satıcı</th><th class="r">Fiyat</th><th>Kargo</th></tr></thead><tbody>${m.teklifler.map(o =>
-          `<tr><td>${esc(o.site)}</td><td>${esc(o.satici) || '<span class="dash">—</span>'}</td><td class="r">${tl2(o.fiyat)}</td><td>${o.ucretsizKargo ? "Ücretsiz" : "+ Kargo"}</td></tr>`).join("")}</tbody></table></div>
+        <div class="scroll"><table class="tbl"><thead><tr><th>Site</th><th class="r">Fiyat</th><th>Kargo</th></tr></thead><tbody>${m.teklifler.map(o =>
+          `<tr><td>${esc(o.site)}</td><td class="r">${tl2(o.fiyat)}</td><td>${o.ucretsizKargo ? "Ücretsiz" : "+ Kargo"}</td></tr>`).join("")}</tbody></table></div>
         ${karsi}
         ${elle}
         <h4>Tüm özellikler <small class="note">· Epey</small></h4>

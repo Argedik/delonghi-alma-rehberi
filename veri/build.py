@@ -157,14 +157,8 @@ for p in ham["P"]:
     etiket = [TIP_ACIKLAMA[tip]]
     if tip in ("Manuel espresso", "Kombi", "Kapsül") and not ogutucu:
         etiket.append("Öğütücü yok: hazır öğütülmüş kahve ya da ayrı öğütücü gerekir.")
-    if sut == "Otomatik":
-        etiket.append("Otomatik süt sistemi (tek tuşla cappuccino/latte) fiyatı yukarı çeker.")
-    elif sut == "Buhar çubuğu" and tip != "Barista":
-        etiket.append("Süt elle, buhar çubuğuyla köpürtülür.")
     if uygulama:
         etiket.append("Mobil uygulama / Wi-Fi bağlantısı var.")
-    if len(icecek) >= 12:
-        etiket.append(f"{len(icecek)} içecek tarifi: üst segment.")
     if p["n"] == 1:
         etiket.append("Tek satıcı var; fiyat rekabeti yok, fiyat şişkin ya da stok sonu olabilir.")
     if rf:
@@ -221,17 +215,140 @@ for p in ham["P"]:
         "elle": elle.get(p["u"]),
     })
 
+
+# ---------------------------------------------------------------- İçecekler ve süt (resmi kaynak)
+# 1) shop.delonghi.com.tr ürün sayfasındaki "İçecek Menüsü" (veri/resmi-menu.json, kod -> menü)
+# 2) yoksa delonghi.com global ürün verisi (veri/global.json, model id -> alanlar)
+# 3) ikisi de söylemiyorsa ICECEK_ELLE; o da yoksa alan boş kalır (uydurulmaz).
+tr_menu = json.loads((VERI / "resmi-menu.json").read_text(encoding="utf-8"))
+glob = json.loads((VERI / "global.json").read_text(encoding="utf-8"))
+KAHVE_DEGIL = re.compile(r"(?i)^(buhar|steam|sıcak süt|hot milk|soğuk süt|cold milk|foamed milk|köpürtülmüş süt|süt|sıcak su|hot water|babyccino|tea.*|çay.*|chocolate.*|mug to go)$")
+ICECEK_ELLE = {
+    # Resmi sayfalarda içecek listesi yok; yalnız resmi metinde geçenler yazıldı.
+    "delonghi-nespresso-essenza-mini-en85": {"sicak": ["Espresso", "Lungo"], "kaynakNot": "delonghi.com: 'programmable Espresso and Lungo buttons'"},
+    "delonghi-icm-2-1b": {"sicak": ["Filtre kahve"], "kaynakNot": "delonghi.com: filtre kahve makinesi"},
+    "delonghi-combi-bco-421": {"sicak": ["Espresso", "Filtre kahve"], "kaynakNot": "delonghi.com: 'pump espresso or filter coffee'"},
+    "delonghi-combi-bco431-s": {"sicak": ["Espresso", "Filtre kahve"], "kaynakNot": "delonghi.com: 'pump espresso or filter coffee'"},
+    "delonghi-combi-bco-420": {"sicak": ["Espresso", "Filtre kahve"], "kaynakNot": "delonghi.com: 'pump espresso or filter coffee'"},
+    "delonghi-combi-bco411-b": {"sicak": ["Espresso", "Filtre kahve"], "kaynakNot": "delonghi.com: 'pump espresso or filter coffee'"},
+}
+SUT_ELLE = {
+    # Resmi sayfada süt alanı boş; resmi açıklama metninden.
+    "delonghi-dedica-duo-ec890": ("Buhar çubuğu", "", "delonghi.com: 'Froth milk barista-style with the attached steam wand'"),
+    "delonghi-combi-bco411-b": ("Buhar çubuğu", "Manuel Cappuccino System", "delonghi.com: 'Manual Cappuccino System'"),
+    "delonghi-combi-bco-420": ("Buhar çubuğu", "Manuel Cappuccino System", "delonghi.com: 'Manual Cappuccino System'"),
+    "delonghi-combi-bco431-s": ("Buhar çubuğu", "Manuel Cappuccino System", "delonghi.com: 'Manual Cappuccino System'"),
+    "delonghi-combi-bco-421": ("Buhar çubuğu", "Manuel Cappuccino System", "delonghi.com: 'Manual Cappuccino System'"),
+    "delonghi-magnifica-start-ecam220-50": ("Buhar çubuğu", "Geleneksel süt köpürtücü", "shop.delonghi.com.tr: 'geleneksel süt köpürtme sistemi'; delonghi.com: 'Manual hot milk frothing'"),
+    "delonghi-rivelia-exam440-55": ("Otomatik", "LatteCrema Hot (soğuk köpük için ayrı satılan Cool seti)", "delonghi.com: 'LatteCrema Cool Upgrade Set, unlocking 6 ... cold milk-based delights'"),
+    "delonghi-nespresso-essenza-mini-en85": ("Ayrı köpürtücü", "Aeroccino", "delonghi.com EN85.B: 'Aeroccino Milk System' (makinede değil, ayrı cihaz; pakete göre değişir)"),
+}
+
+
+def sogukmu(x):
+    return bool(re.search(r"(?i)iced|cold|cool|soğuk|over ice|tonic|fizz", x))
+
+
+def temizle(lst):
+    out = []
+    for x in lst:
+        x = re.sub(r",$", "", x.strip())
+        if not x or KAHVE_DEGIL.match(x) or re.match(r"(?i)^2x ", x):
+            continue
+        if x.lower() not in [o.lower() for o in out]:
+            out.append(x)
+    return out
+
+
+def icecek_bul(m, duz):
+    r = {"sicak": [], "soguk": [], "sut": "Yok", "sutAd": "", "sogukSut": False, "kaynak": "", "kaynakUrl": "", "kaynakNot": ""}
+    g = glob.get(m["id"]) or {}
+    ek = g.get("_ek") or {}
+    facm = " ".join(g.get("c_milkSolutionFacm") or [])
+    sistem = g.get("c_autocappucinoSystemAvailble") or ""
+    menu = tr_menu.get(m["resmiKod"] or "")
+    if menu and menu["kartlar"]:
+        for sicaklik, _tur, chips in menu["kartlar"]:
+            (r["soguk"] if sicaklik == "Soğuk" else r["sicak"]).extend(chips)
+        r["sogukSut"] = any(c[0] == "Soğuk" and "Sütlü" in c[1] for c in menu["kartlar"]) or any("soğuk süt" in e.lower() for e in menu["ekstra"])
+        r["kaynak"], r["kaynakUrl"] = "shop.delonghi.com.tr", menu["u"]
+    elif g and (g.get("c_coffeeRecipes") or g.get("c_milkRecipes") or ek.get("c_coldCoffeeDrinks")):
+        tum = (g.get("c_coffeeRecipes") or []) + (g.get("c_milkRecipes") or []) + [x for x in (g.get("c_otherRecipes") or []) if "Cold Coffee" in x]
+        r["sicak"] = [x for x in tum if not sogukmu(x)]
+        r["soguk"] = [x for x in tum if sogukmu(x)] + (ek.get("c_coldCoffeeDrinks") or []) + (ek.get("c_coldMilkDrinks") or [])
+        r["sogukSut"] = "cold milk" in facm.lower() or bool(ek.get("c_coldMilkDrinks")) or any("Cold milk foam" in x for x in g.get("c_otherRecipes") or [])
+        r["kaynak"], r["kaynakUrl"] = "delonghi.com", g["_url"]
+    elif m["id"] in ICECEK_ELLE:
+        e = ICECEK_ELLE[m["id"]]
+        r["sicak"], r["kaynakNot"] = e["sicak"], e["kaynakNot"]
+        r["kaynak"], r["kaynakUrl"] = "delonghi.com", g.get("_url", "")
+    elif g and g.get("c_automaticDrinks"):
+        r["sicak"] = [x for x in g["c_automaticDrinks"] if not re.search(r"(?i)drinks$", x)]
+        r["kaynak"], r["kaynakUrl"] = "delonghi.com", g["_url"]
+    r["sicak"], r["soguk"] = temizle(r["sicak"]), temizle(r["soguk"])
+    if menu and any("soğuk süt" in e.lower() for e in menu["ekstra"]):
+        r["sogukSut"] = True
+
+    # Süt köpürtme
+    aciklama = (menu or {}).get("aciklama", "")
+    if m["id"] in SUT_ELLE:
+        r["sut"], r["sutAd"], r["sutNot"] = SUT_ELLE[m["id"]]
+    elif "Automatic" in facm or re.search(r"LatteCrema|Auto LatteArt", sistem):
+        r["sut"] = "Otomatik"
+        r["sutAd"] = sistem if sistem and sistem != "None" else ""
+    elif "anual" in facm or re.search(r"Cappuccino System|Manual", sistem):
+        r["sut"], r["sutAd"] = "Buhar çubuğu", ""
+    elif re.search(r"LatteCrema", aciklama):
+        r["sut"], r["sutAd"] = "Otomatik", "LatteCrema"
+    elif re.search(r"(?i)buhar çubuğu|cappuccino sistemi|süt köpürtme sistemi", aciklama):
+        r["sut"] = "Buhar çubuğu"
+    elif m["tip"] == "Filtre":
+        r["sut"] = "Yok"
+    elif duz.get("Süt Köpürtücü") == "Var":
+        r["sut"], r["sutNot"] = "Buhar çubuğu", "Resmi sayfada yok; Epey: 'Süt Köpürtücü: Var'"
+    ozet_metin = aciklama + " " + sistem + " " + (g.get("c_summary") or "")
+    if r["sut"] == "Otomatik" and (not r["sutAd"] or r["sutAd"] == "Cappuccino System"):
+        mm = re.search(r"LatteCrema ?(Hot ?(?:&|and|/) ?(?:Cold|Cool)|Hot|Cool|System)?", ozet_metin, re.I)
+        r["sutAd"] = ("LatteCrema " + (mm.group(1) or "").strip()).strip() if mm else r["sutAd"]
+    if m["id"] == "delonghi-rivelia-exam440-55":
+        r["sogukSut"] = False
+    if r["sogukSut"] and r["sut"] == "Otomatik" and not re.search(r"(?i)cold|cool", r["sutAd"]):
+        mix = any("Mix Carafe" in x for x in g.get("c_otherRecipes") or [])
+        r["sutAd"] = (r["sutAd"] + (" · soğuk köpük (Mix karafla)" if mix else " · soğuk köpük")).strip(" ·")
+    sg = r["soguk"]
+    r["sogukKahve"] = "Cold Brew" if any("cold brew" in x.lower() for x in sg) else "Buzlu" if sg else "Yok"
+    r["kahveSayisi"] = len(r["sicak"]) + len(r["soguk"]) if r["kaynak"] else None
+    return r
+
+
+for m in modeller:
+    duz = {k: v for rows in m["ozellik"].values() for k, v in rows}
+    m["icecek"] = icecek_bul(m, duz)
+    m["ozet"]["sut"] = {"Otomatik": "Otomatik", "Buhar çubuğu": "Buhar çubuğu"}.get(m["icecek"]["sut"], "Yok")
+    m["ozet"]["icecekSayisi"] = m["icecek"]["kahveSayisi"] or 0
+    ic = m["icecek"]
+    ek = []
+    if ic["sut"] == "Otomatik":
+        ek.append("Otomatik süt köpürtme (tek tuşla cappuccino/latte) fiyatı yukarı çeker.")
+    elif ic["sut"] == "Buhar çubuğu" and m["tip"] != "Barista":
+        ek.append("Süt elle, buhar çubuğuyla köpürtülür.")
+    if ic["sogukSut"]:
+        ek.append("Soğuk süt köpüğü yapar (buzlu latte/cappuccino).")
+    if (ic["kahveSayisi"] or 0) >= 20:
+        ek.append(f"{ic['kahveSayisi']} kahve tarifi: üst segment.")
+    m["etiket"][1:1] = ek
+
 # ---------------------------------------------------------------- Puanlama
 # Her kriter 0–100. Önem (ağırlık) 0–100; toplam = Σ ağırlık·puan / Σ ağırlık (sayfada değiştirilebilir).
 KRITERLER = [
     ("kahve", "Kahve kalitesi", 95, "Tip: barista 100 › tam otomatik 80 › manuel espresso 60 › kombi 50 › kapsül 45 › filtre 25; aroma/sertlik ayarı +5."),
     ("fp", "Fiyat/performans", 85, "Kahve, kolaylık, süt, bakım ve çeşit ortalamasının fiyatın kareköküne oranı; en iyisi 100."),
     ("kolaylik", "Kullanım kolaylığı", 80, "Kapsül 95 › tam otomatik 90 › filtre 80 › kombi 55 › manuel 45 › barista 40; ekran/dokunmatik +5, tek tuş/kişiselleştirme +5."),
-    ("sut", "Süt içecekleri", 70, "Otomatik süt sistemi 100 › buhar çubuğu 55 › yok 0."),
+    ("sut", "Süt köpürtme", 70, "Otomatik (sıcak + soğuk köpük) 100 › otomatik 90 › buhar çubuğu 55 › ayrı köpürtücü 40 › yok 0. Kaynak: resmi sayfa."),
     ("bakim", "Bakım kolaylığı", 60, "Otomatik temizleme 25, çıkarılabilir demleme ünitesi 20, kireç uyarısı 15, su filtresi 15, otomatik durulama 10, çıkarılabilir tepsi 10, bulaşık makinesi 5."),
     ("fiyat", "Uygun fiyat", 55, "Log ölçek: 5.000 TL = 100, 260.000 TL = 0."),
     ("guven", "Satın alma güvencesi", 50, "Satıcı sayısı (10+ = 40), resmi mağazada var 30, resmi fiyatın altında 20/10, Epey verisi resmiyle uyumlu 10 (çelişki başına −5)."),
-    ("cesit", "İçecek çeşitliliği", 45, "Epey'deki içecek türü sayısı; 15 ve üstü = 100."),
+    ("cesit", "Kahve çeşidi", 45, "Resmi menüdeki kahve sayısı (20+ = 80) + soğuk kahve 10 + Cold Brew 10."),
     ("kapasite", "Kapasite", 35, "Su haznesi (1 L = 30, 2 L+ = 100) %70 + çekirdek haznesi (500 g = 100) %30."),
     ("akilli", "Akıllı özellikler", 20, "Mobil uygulama/Wi-Fi 100; renkli/LCD/dokunmatik ekran 50; yok 0."),
 ]
@@ -249,8 +366,9 @@ def puanla(m):
     p["kolaylik"] = min(100, TIP_KOLAY[m["tip"]]
                         + (5 if re.search(r"Dokunmatik|LCD|LED Ekran|Dijital Kontrol", diger) else 0)
                         + (5 if re.search(r"Tek Tuşla|Kişiselleştirme", diger) else 0))
-    p["sut"] = {"Otomatik": 100, "Buhar çubuğu": 55, "Yok": 0}[o["sut"]]
-    p["cesit"] = round(min(o["icecekSayisi"], 15) / 15 * 100)
+    ic = m["icecek"]
+    p["sut"] = {"Otomatik": 100 if ic["sogukSut"] else 90, "Buhar çubuğu": 55, "Ayrı köpürtücü": 40, "Yok": 0}[ic["sut"]]
+    p["cesit"] = round(min(ic["kahveSayisi"] or 0, 20) / 20 * 80 + (10 if ic["soguk"] else 0) + (10 if ic["sogukKahve"] == "Cold Brew" else 0))
     b = 0
     for desen, puan in [(r"Otomatik Temizleme", 25), (r"Çıkarılabilir Demleme", 20), (r"Kireç", 15),
                         (r"Otomatik Durulama", 10), (r"Çıkarılabilir Damlama", 10), (r"Bulaşık Makinesi", 5)]:
@@ -286,7 +404,7 @@ for m in modeller:
 modeller.sort(key=lambda m: m["fiyat"])
 cikti = {
     "tarih": TARIH,
-    "kaynak": "epey.com (DeLonghi · Satıştakiler) + shop.delonghi.com.tr",
+    "kaynak": "fiyat: epey.com · içecek ve süt: De'Longhi resmi sayfaları",
     "tipSira": TIP_SIRA,
     "tipAciklama": TIP_ACIKLAMA,
     "kriterler": [{"key": k, "ad": a, "agirlik": w, "aciklama": d} for k, a, w, d in KRITERLER],
