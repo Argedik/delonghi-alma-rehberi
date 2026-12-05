@@ -141,6 +141,21 @@
   .brow .bt { height: 8px; background: var(--chip); border-radius: 99px; overflow: hidden; }
   .brow .bf { height: 100%; background: var(--accent); border-radius: 99px; }
   .brow .bw { color: var(--muted); font-size: 11px; }
+  #list tbody tr.fk { cursor: default; }
+  #list tbody tr.fk:hover td { background: transparent; }
+  tr.has-fk td { border-bottom: 0; }
+  .fk td { padding: 0 8px 10px; font-size: 13px; }
+  .fkl { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 6px 10px; border-radius: 9px; background: var(--bg); border-left: 3px solid var(--line); margin-top: 4px; }
+  .fkl { position: sticky; left: 0; max-width: calc(min(100vw, 1240px) - 74px); }
+  .fkl.p { border-left-color: var(--accent); }
+  .fkl .lb { font-weight: 650; white-space: nowrap; }
+  .fkl .lb small { font-weight: 400; color: var(--muted); }
+  .fkl .ps { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fkl .grp-l { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .fp { background: var(--good-soft); color: var(--good); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .fm { background: var(--warn-soft); color: var(--bad); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .fn { background: var(--chip); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .fkl .sep { color: var(--line); }
   @media (max-width: 860px) { .podium { grid-template-columns: 1fr; } .brow { grid-template-columns: 120px 1fr 34px; } .w input[type=range] { width: 80px; } .sortbar select { min-width: 0; flex: 1; } }
 
   @media (max-width: 860px) {
@@ -208,7 +223,7 @@
 
 <dialog id="dlg"></dialog>
 
-<script src="data.js?v=e4e29d5f50"></script>
+<script src="data.js?v=650874beb3"></script>
 <script>
   const R = window.REHBER, M = R.modeller;
   const tl = n => n == null ? "—" : n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
@@ -221,7 +236,7 @@
   document.getElementById("meta").textContent = "Veri: " + tarih + " · " + R.kaynak;
   document.getElementById("foot").textContent = "Fiyatlar " + tarih + " tarihinde Epey'den alınmıştır; satın almadan önce satıcıdan doğrulayın. Kahve çeşidi, süt köpürtme ve soğuk içecek bilgisi De'Longhi resmi sayfalarından (önce shop.delonghi.com.tr, yoksa delonghi.com); resmi sayfada yazmayan bilgi — ile gösterilir.";
 
-  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, soguk: false, sogukSut: false, max: null, sort: "puan", dir: -1 };
+  const st = { tip: null, q: "", ogutucu: false, sut: false, uygulama: false, soguk: false, sogukSut: false, max: null, sort: "puan", dir: 1 };
 
   // Kriterler ve önem puanları (tarayıcıda hatırlanır)
   const K = R.kriterler, VARS = Object.fromEntries(K.map(k => [k.key, k.agirlik]));
@@ -250,7 +265,7 @@
   });
 
   // Sıralama kutusu
-  const SORTS = [["puan|-1", "Toplam puan (yüksekten düşüğe)"], ["puan|1", "Toplam puan (düşükten yükseğe)"],
+  const SORTS = [["puan|1", "Toplam puan (düşükten yükseğe)"], ["puan|-1", "Toplam puan (yüksekten düşüğe)"],
     ...K.slice().sort((a, b) => b.agirlik - a.agirlik).map(k => ["k:" + k.key + "|-1", k.ad + " puanı (yüksekten düşüğe)"]),
     ["fiyat|1", "Fiyat (ucuzdan pahalıya)"], ["fiyat|-1", "Fiyat (pahalıdan ucuza)"], ["kahve|-1", "Kahve çeşidi (çoktan aza)"]];
   const sel = document.getElementById("sort");
@@ -318,6 +333,46 @@
     : `<span class="yes" title="${esc(i.soguk.join(", "))}">${i.sogukKahve === "Cold Brew" ? "Cold Brew + buzlu" : "Buzlu"}</span>`;
   const sogukSutHtml = i => i.sogukSut ? '<span class="yes">Var</span>' : '<span class="no">Yok</span>';
 
+  // İki model arasındaki farklar: özellik + puanı değiştiren kriterler + fiyat
+  const litreJs = s => { if (!s) return null; const n = parseFloat(String(s).replace(",", ".")); return /ml/i.test(s) ? n / 1000 : n; };
+  const fsay = (n, d = 1) => n.toLocaleString("tr-TR", { maximumFractionDigits: d });
+  const kisa = m => m.ad.replace(/^DeLonghi /, "");
+  function ozFark(a, b) {   // b'nin a'ya göre artı/eksi/nötr farkları
+    const out = [], ia = a.icecek, ib = b.icecek;
+    const add = (c, t) => out.push([c, t]);
+    if (a.tip !== b.tip) add("fn", "Tip: " + a.tip + " → " + b.tip);
+    if (ia.kahveSayisi != null && ib.kahveSayisi != null && ia.kahveSayisi !== ib.kahveSayisi) {
+      const d = ib.kahveSayisi - ia.kahveSayisi, sa = new Set([...ia.sicak, ...ia.soguk]);
+      const yeni = [...ib.sicak, ...ib.soguk].filter(x => !sa.has(x));
+      add(d > 0 ? "fp" : "fm", (d > 0 ? "+" : "") + d + " kahve çeşidi" + (d > 0 && yeni.length && ia.kaynak === ib.kaynak ? " (" + yeni.slice(0, 3).join(", ") + (yeni.length > 3 ? "…" : "") + ")" : ""));
+    }
+    if (ia.sut !== ib.sut) add(SUT_SIRA[ib.sut] > SUT_SIRA[ia.sut] ? "fp" : "fm", "Süt: " + SUT_AD[ia.sut] + " → " + SUT_AD[ib.sut]);
+    if (ia.sogukKahve !== ib.sogukKahve) add(SOG_SIRA[ib.sogukKahve] > SOG_SIRA[ia.sogukKahve] ? "fp" : "fm", "Soğuk kahve: " + ia.sogukKahve + " → " + ib.sogukKahve);
+    if (ia.sogukSut !== ib.sogukSut) add(ib.sogukSut ? "fp" : "fm", ib.sogukSut ? "Soğuk süt köpüğü var" : "Soğuk süt köpüğü yok");
+    if (a.ozet.ogutucu !== b.ozet.ogutucu) add(b.ozet.ogutucu ? "fp" : "fm", b.ozet.ogutucu ? "Öğütücü var" : "Öğütücü yok");
+    if (a.ozet.basinc && b.ozet.basinc && a.ozet.basinc !== b.ozet.basinc) add(b.ozet.basinc > a.ozet.basinc ? "fp" : "fm", "Basınç " + a.ozet.basinc + " → " + b.ozet.basinc + " bar");
+    const sa = litreJs(a.ozet.su), sb = litreJs(b.ozet.su);
+    if (sa && sb && Math.abs(sa - sb) >= 0.2) add(sb > sa ? "fp" : "fm", "Su haznesi " + fsay(sa) + " → " + fsay(sb) + " L");
+    if (a.ozet.uygulama !== b.ozet.uygulama) add(b.ozet.uygulama ? "fp" : "fm", b.ozet.uygulama ? "Uygulama/Wi-Fi var" : "Uygulama/Wi-Fi yok");
+    return out;
+  }
+  function kritFark(a, b) {  // toplam puana katkı farkı, büyükten küçüğe
+    const ws = K.reduce((s, k) => s + W[k.key], 0) || 1;
+    return K.map(k => [k.ad, W[k.key] * (b.puan[k.key] - a.puan[k.key]) / ws]).filter(([, v]) => Math.abs(v) >= 0.5)
+      .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4);
+  }
+  function farkSatir(a, b, etiket, cls) {
+    const dp = Math.round(tot(b)) - Math.round(tot(a)), df = b.fiyat - a.fiyat;
+    const oz = ozFark(a, b), kr = kritFark(a, b);
+    const puanT = (Math.round(dp) > 0 ? "+" : "") + Math.round(dp) + " puan";
+    const fiyatT = Math.abs(df) < 1 ? "aynı fiyat" : (df > 0 ? "+" : "−") + tl(Math.abs(df)) + (df > 0 ? " pahalı" : " ucuz");
+    return `<div class="fkl ${cls}"><span class="lb">${etiket} <small>${esc(kisa(a))}</small></span>
+      <span class="ps" style="color:${dp >= 0 ? "var(--good)" : "var(--bad)"}">${puanT}</span>
+      <span class="${df > 0 ? "fm" : "fp"}">${fiyatT}</span><span class="sep">|</span>
+      ${oz.length ? oz.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join("") : '<span class="grp-l">özellik farkı yok</span>'}
+      ${kr.length ? `<span class="sep">|</span><span class="grp-l">puan farkının kaynağı:</span>` + kr.map(([n, v]) => `<span class="${v > 0 ? "fp" : "fm"}">${esc(n)} ${v > 0 ? "+" : "−"}${fsay(Math.abs(v))}</span>`).join("") : ""}</div>`;
+  }
+
   const list = document.getElementById("list");
   list.addEventListener("click", e => {
     const th = e.target.closest("th[data-s]");
@@ -336,12 +391,16 @@
     const kk = st.sort.startsWith("k:") ? K.find(k => "k:" + k.key === st.sort) : null;
     const cols = COLS.slice(); if (kk) cols.splice(4, 0, [kk.ad, st.sort, "r"]);
     list.innerHTML = "<thead><tr>" + cols.map(([t, s, c], i) => `<th class="${c}"${s ? ` data-s="${s}"` : ""}>${t}${s && i ? arrow(s) : ""}</th>`).join("") + "</tr></thead><tbody>" +
-      xs.map(m => {
-        const i = m.icecek;
-        return `<tr data-id="${m.id}">
+      xs.map((m, n) => {
+        const i = m.icecek, ncol = cols.length;
+        const fk = n === 0
+          ? `<tr class="fk"><td colspan="${ncol}"><div class="fkl"><span class="grp-l">Listenin ilk modeli · aşağıdaki her satır bir öncekine ve buna göre karşılaştırılır</span></div></td></tr>`
+          : `<tr class="fk"><td colspan="${ncol}">${farkSatir(xs[n - 1], m, "Öncekine göre", "p")}${n > 1 ? farkSatir(xs[0], m, "İlk modele göre", "") : ""}</td></tr>`;
+        const vr = m.varyant ? `<span class="sub">${m.varyant.map(v => esc(v.neden === "renk farkı" ? "Diğer renk: " + kisa(v) + " · " + tl(v.fiyat) : "Aynı model: " + kisa(v))).join(" · ")}</span>` : "";
+        return `<tr data-id="${m.id}" class="has-fk">
           <td class="r dash">${sira.get(m.id)}</td>
           <td class="hide-s"><img class="thumb" loading="lazy" src="${m.img}" alt="" referrerpolicy="no-referrer"></td>
-          <td><div class="mname">${esc(m.ad.replace(/^DeLonghi /, ""))}</div></td>
+          <td><div class="mname">${esc(m.ad.replace(/^DeLonghi /, ""))}</div>${vr}</td>
           <td class="r">${rozet(tot(m))}</td>
           ${kk ? `<td class="r">${rozet(m.puan[kk.key])}</td>` : ""}
           <td class="hide-s"><span class="${tipCls(m.tip)}">${m.tip}</span></td>
@@ -350,7 +409,7 @@
           <td>${sutHtml(i)}</td>
           <td>${sogukHtml(i)}</td>
           <td>${sogukSutHtml(i)}</td>
-          <td class="hide-s">${m.ozet.ogutucu ? "Var" : '<span class="no">Yok</span>'}</td></tr>`;
+          <td class="hide-s">${m.ozet.ogutucu ? "Var" : '<span class="no">Yok</span>'}</td></tr>${fk}`;
       }).join("") + "</tbody>";
   }
 
@@ -370,7 +429,7 @@
       ${i.sut === "Buhar çubuğu" ? '<p class="note">Buhar çubuğu: sütü sen köpürtürsün; cappuccino/latte elle yapılır, makine menüsünde ayrı tuş olarak görünmez.</p>' : ""}`;
   }
   function open(id) {
-    const m = M.find(x => x.id === id); if (!m) return;
+    const m = M.find(x => x.id === id || (x.varyant || []).some(v => v.id === id)); if (!m) return;
     let spec = "";
     for (const [g, rows] of Object.entries(m.ozellik)) {
       spec += `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>` + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
@@ -401,6 +460,7 @@
             <div class="price best"><div class="l">En düşük fiyat</div><div class="v">${tl2(m.fiyat)}</div></div>
             <div class="price"><div class="l">Resmi mağaza${m.resmiKod ? " · " + esc(m.resmiKod) : ""}</div><div class="v">${m.resmi ? tl(m.resmi) : "—"}</div></div>
           </div>
+          ${m.varyant ? `<p class="note">${m.varyant.map(v => `${v.neden === "renk farkı" ? "Diğer renk" : "Aynı model"}: <a href="${v.url}" target="_blank" rel="noopener">${esc(kisa(v))} ↗</a> · ${tl(v.fiyat)}`).join("<br>")}</p>` : ""}
           <div class="links"><a href="${m.url}" target="_blank" rel="noopener">Epey'de tüm fiyatlar ↗</a>${m.resmiKod ? `<a href="https://shop.delonghi.com.tr/arama?q=${encodeURIComponent(m.resmiKod)}" target="_blank" rel="noopener">De'Longhi resmi ↗</a>` : ""}</div>
         </div>
         <button class="close" aria-label="Kapat">×</button>

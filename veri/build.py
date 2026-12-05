@@ -395,6 +395,24 @@ def puanla(m):
     return {k: round(v) if not k.startswith("_") else v for k, v in p.items()}
 
 
+# ---------------------------------------------------------------- Renk varyantları
+# Resmi sayfada içecek listesi ve teknik özellikleri aynı, yalnız kod soneki (renk) farklı ilanlar
+# tek satırda birleşir; en ucuzu kalır, diğerleri "varyant" olarak listelenir.
+VARYANT = [
+    (["delonghi-magnifica-evo-ecam310-60-b-next", "delonghi-magnifica-evo-next-ecam310-60"], "aynı model (ECAM310.60.B), Epey'de iki ayrı ilan"),
+    (["delonghi-primadonna-aromatic-ecam630-75-tsm", "delonghi-primadonna-aromatic-ecam630-75-tm"], "renk farkı"),
+    (["delonghi-la-specialista-arte-evo-ec9255-m", "delonghi-la-specialista-arte-evo-ec9255-t"], "renk farkı"),
+    (["delonghi-eletta-explore-cold-brew-ecam450-65-s", "delonghi-eletta-explore-ecam450-86-t"], "renk farkı"),
+    (["delonghi-magnifica-evo-next-ecam-310-80-sb", "delonghi-evo-next-ecam312-80-tb"], "renk farkı"),
+]
+_idx = {m["id"]: m for m in modeller}
+for ids, neden in VARYANT:
+    grup = sorted((_idx[i] for i in ids), key=lambda m: m["fiyat"])
+    ana = grup[0]
+    ana["varyant"] = [{"id": v["id"], "ad": v["ad"], "fiyat": v["fiyat"], "url": v["url"], "neden": neden} for v in grup[1:]]
+    for v in grup[1:]:
+        modeller.remove(v)
+
 for m in modeller:
     m["puan"] = puanla(m)
 en_fp = max(m["puan"]["_fp"] for m in modeller)
